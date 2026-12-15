@@ -4,6 +4,20 @@ What happens to the permanent of a positive semidefinite matrix when each block 
 
 **The two main results are conditional in Lean.** The proofs take five distinct estimates as explicit hypotheses. The table below lists exactly which estimates each proof uses.
 
+<!-- mathematical-illustration -->
+## Can removing two minus signs create a negative eigenvalue?
+
+Take two perpendicular unit vectors and a rotated copy of the pair. Record all their inner products in a matrix $G$. Its eigenvalues are nonnegative. At a $45^\circ$ rotation, changing its two negative entries to positive ones gives a matrix $C$ with smallest eigenvalue $1-\sqrt{2}$. Yet its **permanent**, the sum of products selecting one entry per row and column, rises from $3$ to $4$.
+
+Replace each $G_{ab}$ with the block $\operatorname{diag}(G_{ab},1,1)$ to form $A$. Now $C$ records the absolute value of each block’s permanent. At $45^\circ$, the full permanent is $1{,}728$. Petkov’s preprint gives the bound $\operatorname{per}(C)\le\operatorname{per}(A)$ for complex Hermitian positive semidefinite $A$ with any number of blocks of size $k\ge3$, provided each block on the main diagonal is diagonal. Lean assumes three estimates and allows $C$ to have negative eigenvalues.
+
+![One perpendicular pair rotates. Two corner entries change sign between G and its entrywise absolute value C, and the smallest eigenvalue of C dips below zero.](docs/intuition/motion.gif)
+
+The rotation extends the paper’s $45^\circ$ example, with entries and statistics rounded for display.
+
+[Reproduce the animation](docs/intuition/make_motion.py)
+<!-- /mathematical-illustration -->
+
 ## Results
 
 Let $A$ be a complex Hermitian positive semidefinite matrix with $m \ge 1$ blocks in each row and column. Each block $A_{ab}$ has size $k \times k$, and every $A_{aa}$ is diagonal. Define $G_{ab} = \mathrm{per}(A_{ab})$ and $C_{ab} = |G_{ab}|$.
