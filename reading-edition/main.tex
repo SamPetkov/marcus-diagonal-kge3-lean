@@ -1,0 +1,955 @@
+\documentclass[10pt]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage[expansion=false]{microtype}
+\emergencystretch=1em
+\usepackage[margin=1in]{geometry}
+\usepackage[hyphens]{url}
+\usepackage[hidelinks,breaklinks=true]{hyperref}
+\def\UrlBreaks{\do\/\do\_\do\-\do\.\do\:}
+\def\UrlBigBreaks{\do\/\do\_}
+
+\hypersetup{
+  pdftitle={Strong Modulus Marcus Block-Permanent Inequality for All Block Counts with Diagonal Blocks of Size at Least Three, and an All-Rank Generalization of Chollet's Conjecture},
+  pdfauthor={Samuil Petkov}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Pp}{\mathbb{P}}
+\newcommand{\per}{\operatorname{per}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\code}[1]{\textup{\texttt{#1}}}
+\newcommand{\idcode}[1]{\textup{\nolinkurl{#1}}}
+\newcommand{\leancode}[1]{{\small\textup{\texttt{#1}}}}
+
+\title[Strong Modulus Marcus Inequality for Diagonal Blocks]{Strong Modulus Marcus Block-Permanent Inequality for All\\ Block Counts with Diagonal Blocks of Size at Least Three,\\ and an All-Rank Generalization of Chollet's Conjecture}
+
+\author{Samuil Petkov}
+\address{Department of Physics, \'Ecole normale sup\'erieure, Universit\'e PSL, Paris, France}
+\email{samuil.petkov@phys.ens.psl.eu}
+\date{10 December 2026}
+
+\subjclass[2020]{Primary 15A15, 15A45; Secondary 15B57, 05A20, 47A30, 68V20}
+\keywords{Marcus block-permanent conjecture, Minc Conjecture 9, Chollet permanent conjecture, Hermitian positive semidefinite matrices, Gaussian subharmonic bound, Anari--Rezaei entropy bound, Lean 4 formalization}
+
+\usepackage{xcolor}
+\definecolor{CrossRef}{HTML}{174CA0}
+\definecolor{CitationGreen}{HTML}{006955}
+\definecolor{ExternalLink}{HTML}{802F3E}
+\definecolor{ProofLink}{HTML}{693A90}
+\hypersetup{colorlinks=true,linkcolor=CrossRef,citecolor=CitationGreen,urlcolor=ExternalLink,filecolor=ProofLink,pdfborder={0 0 0}}
+\providecommand{\proofhref}[2]{\href{#1}{\textcolor{ProofLink}{#2}}}
+\begin{document}
+
+\begin{abstract}
+Marcus's block-permanent conjecture (1965; Minc Conjecture~9) asserts that for every complex Hermitian positive semidefinite (PSD) matrix $A = [A_{ab}]_{a,b=1}^m \in \Pp_{mk}$ partitioned into $k \times k$ blocks, the block-permanent matrix $G = [\per(A_{ab})]_{a,b=1}^m$ satisfies $\per(A) \ge \per(G)$. While the full conjecture remains open for general non-diagonal blocks $A_{aa}$ in the small-$k$, large-$m$ regime---where Tubbenhauer's symmetric-web preprint (\code{arXiv:2611.22058v1}) requires $k \gtrsim 2\log_2 m$---we break past this logarithmic barrier down to \emph{all} $m \ge 1$ and \emph{all} $k \ge 3$ with \emph{unrestricted rank} whenever the diagonal blocks $A_{aa}$ are diagonal.
+
+Specifically, we establish two all-rank theorems for complex Hermitian PSD matrices $A = [A_{ab}]_{a,b=1}^m \in \Pp_{mk}$ with diagonal diagonal-blocks $A_{aa}$, together with full equality clauses:
+\begin{enumerate}[label=(\Alph*),leftmargin=2em]
+  \item \emph{Strong Modulus Marcus Inequality for all $m \ge 1$ and all $k \ge 3$ (Theorem~\ref{thm:B}):} Without any rank bound or phase restriction on $\per(A_{ab})$, the entrywise modulus matrix $C = [|\per(A_{ab})|]_{a,b=1}^m$ satisfies
+  \[
+    \per(A) \;\ge\; \per(C) \;\ge\; |\per(G)| \;=\; \per(G) \;\ge\; 0,
+  \]
+  even when $C = |G|$ is strictly non-PSD; when every $A_{aa} \succ 0$, equality $\per(A) = \per(G)$ holds iff $A = \bigoplus_{a=1}^m A_{aa}$. The proof combines two elementary analytic pillars---strict monotonicity and strict convexity in the logarithmic increment $s \mapsto h(u + e^s; u)$ via all-positive polynomials (Pillar~1), and a $2$-row Laplace--Bessel contraction-permanent bound plus the sharp unrestricted $k=3$ row-product bound $|\per(B)|^2 \le \frac{4}{3} r_1^2 r_2^2 r_3^2$ matching Carlen--Lieb--Loss (yielding the sufficient contraction constant $\gamma_3^* = (3/4)^{1/3}$, Pillar~2)---with Zhang's complex-Gaussian subharmonic lower bound (\code{arXiv:2612.07595v1} preprint, Lemma~3.1) and a self-contained elementary functional-digraph bound $\per(C) \le \prod_a \sqrt{1 + r_a^2}$ (eliminating Anari--Rezaei from the proof of Theorem~\ref{thm:B}), using \emph{zero} PSD hypothesis on $C$ and \emph{zero} Wick/marginal bounds. All four regimes ($k=3,4,5,\ge 6$), $20$ rational log constants, $4$ rational endpoints, and a $30$-interval rational integral proof of $g(21/20) > 591/2000$ are certified via exact integer Bernstein and shifted-ray polynomials.
+  \item \emph{All-Rank $k=2$ Generalization of Chollet's Conjecture (Theorem~\ref{thm:C}):} For all $m \ge 1$, $k = 2$, diagonal $A_{aa}$, and $\per(A_{ab}) \ge 0$ (arbitrary complex $A \in \Pp_{2m}$ and arbitrary rank), $\per(A) \ge \per(G)$, with equality for $A_{aa} \succ 0$ iff $A = \bigoplus_{a=1}^m A_{aa}$. Specializing to $A_{ab} = \diag(h_{ab}, \overline{h_{ab}})$ (or $H \otimes I_2$ for real $H$) recovers Chollet's $\per(H \circ \overline{H}) \le (\per H)^2$. The equality clause uses a verified non-strict boundary adaptation ($\delta \le (1+c_{ab})^{-2}$, preserving $11/16 > 2/3$ at $w = 1/2$) handling tight blocks such as $A_{ab} = c\,I_2$.
+\end{enumerate}
+The proof architecture is formalized in Lean~4.27.0 across $5$ modules ($7{,}910$ lines, $54$ exported theorems, $205$ lemmas, $62$ kernel-checked declarations strictly in \code{[propext, Classical.choice, Quot.sound]}, $0$ warnings, $0$ \code{sorry}, $0$ \code{maxHeartbeats}/\code{maxRecDepth} overrides), with Modules~1--3 ($5{,}056$ lines) $100\%$ unconditional and the five external analytic inputs (from Lieb~1966, Anari--Rezaei~2025, and Zhang's preprint \code{arXiv:2612.07595v1}; Module~4 retains the typed \code{AnariRezaeiEntropyBound} interface) isolated as named \code{Prop} parameters in Module~4, alongside \idcode{anc/verify_diagonal_marcus.py}.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+Let $M_n(\C)$ denote the space of $n \times n$ complex matrices and let $\Pp_n \subset M_n(\C)$ denote the cone of Hermitian positive semidefinite (PSD) matrices. For $A = (a_{ij}) \in M_n(\C)$, the permanent is
+\[
+  \per(A) := \sum_{\sigma \in S_n} \prod_{i=1}^n a_{i,\sigma(i)}.
+\]
+Given integers $m, k \ge 1$ and a matrix $A = [A_{ab}]_{a,b=1}^m \in \Pp_{mk}$ partitioned into $m \times m$ contiguous blocks $A_{ab} \in M_k(\C)$, form the $m \times m$ \emph{block-permanent matrix} and its \emph{entrywise modulus matrix}:
+\begin{equation}\label{eq:G-C-def}
+  G = G(A) := \bigl[\per(A_{ab})\bigr]_{a,b=1}^m \in M_m(\C),
+  \qquad
+  C = C(A) := \bigl[\,|\per(A_{ab})|\,\bigr]_{a,b=1}^m \in M_m(\R_{\ge 0}).
+\end{equation}
+In 1965, Marcus~\cite{MM65} conjectured---cataloged as \emph{Conjecture~9} in Minc's classic monograph and surveys~\cite{Minc78,Minc83,Minc87} and tracked live in Lavi~\cite{Lav26}---that every complex Hermitian PSD matrix $A \in \Pp_{mk}$ satisfies
+\begin{equation}\label{eq:marcus}
+  \per(A) \;\ge\; \per(G),
+\end{equation}
+with equality for positive definite diagonal blocks $A_{aa} \succ 0$ (and $k \ge 2$) if and only if $A$ is block-diagonal ($A_{ab} = 0$ for all $a \neq b$).
+
+\subsection{Prior-Art Frontier and Relationship to Chollet's Conjecture}
+
+Marcus's Conjecture~\eqref{eq:marcus} remains \emph{open} in full generality for unbounded rank and non-diagonal blocks $A_{aa}$ in the small-$k$, large-$m$ regime. The classical and recent frontier includes:
+\begin{itemize}[leftmargin=1.8em]
+  \item $m = 2$, all $k \ge 1$, all complex $A \in \Pp_{2k}$, proved by Lieb~\cite{Lieb66} (via the permanental inequality $\per(A) \ge \per(A[S,S])\per(A[S^c,S^c])$) and reproved by \DJ okovi\'c~\cite{Djo69};
+  \item small block counts and logarithmic block sizes for \emph{all} complex ranks, established in the November~2026 preprint of Tubbenhauer~\cite{Tub26} (\code{arXiv:2611.22058v1}) via positivity in symmetric webs: namely, $m \le 4$ for every $k \ge 1$, $(m=5, k \ge 3)$, and all $m \ge 2$ satisfying
+  \[
+    2^k - 1 \;\ge\; \frac{m(m-1)(2m-1)}{6\lfloor m/2 \rfloor}
+  \]
+  (in particular $k \ge 2\log_2 m$ suffices), while leaving $(m=5, k=2)$ and the fixed-$k$, large-$m$ regime open;
+  \item bounded-rank complex approaches (such as complex rank $\le 2$ for all $m, k$ and asymptotic rank $r = o(m^{1-1/k})$ in Davis~\cite{Dav26}, as well as finite-rank tilted-sphere envelopes), fixed small-$m$ symmetric-web transfers for $(m=5, k=2)$, and our companion preprint~\cite{Pet26Rank1} (\code{hexagon:2612.01706}) settling the opposite extremal rank-one diagonal-block regime ($\operatorname{rank}(A_{aa}) \le 1$) across all $m \ge 1, k \ge 3$ (and uniformly for $k \ge 2$);
+  \item Chollet's permanent conjecture~\cite{Cho82} (Minc Conjecture~30), asserting $\per(H_1 \circ H_2) \le \per(H_1)\per(H_2)$ for all $H_1, H_2 \in \Pp_m$ (where $\circ$ denotes the Hadamard product), which was recently addressed in full generality in the preprints of Liu~\cite{Liu26} (computer-assisted) and Teng Zhang~\cite{Zha26} (\code{arXiv:2612.07595v1}, December~2026) via an analytic combination of the complex-Gaussian subharmonic covariance-change lower bound and the entropy permanent upper bound of Anari and Rezaei~\cite{AR25}.
+\end{itemize}
+
+The connection between Chollet's conjecture and Marcus's conjecture at $k = 2$ is direct. Given any complex Hermitian PSD matrix $H = (h_{ab}) \in \Pp_m$, consider the $2m \times 2m$ Hermitian PSD matrix $A \in \Pp_{2m}$ whose $2 \times 2$ blocks are $A_{ab} := \diag(h_{ab}, \overline{h_{ab}})$ (which coincides with the Kronecker product $H \otimes I_2$ when $H$ is real symmetric). Up to a simultaneous permutation of rows and columns, $A$ is congruent to $H \oplus \overline{H}$, so $A \in \Pp_{2m}$ has diagonal blocks $A_{aa} = h_{aa} I_2$, block permanents $\per(A_{ab}) = |h_{ab}|^2 \ge 0$, block-permanent matrix $G(A) = H \circ \overline{H}$, and $\per(A) = \per(H)\per(\overline{H}) = (\per H)^2$. Hence~\eqref{eq:marcus} on this diagonal-$A_{aa}$ subfamily is \emph{identical} to the self-Hadamard inequality $\per(H \circ \overline{H}) \le (\per H)^2$, which by Chollet's Cauchy--Schwarz reduction~\cite{Cho82} (Zhang~\cite[Lemma~1.2]{Zha26}) is equivalent to Chollet's full conjecture $\per(H_1 \circ H_2) \le \per(H_1)\per(H_2)$.
+
+\subsection{Main Theorems}
+
+The purpose of this paper is to lift the Gaussian--entropy framework from scalar Hadamard products to general block matrices of \emph{arbitrary rank} whose diagonal blocks $A_{aa}$ are diagonal, obtaining two sharp all-rank results.
+
+\begin{theorem}[Strong Modulus Marcus Inequality for All $m \ge 1$, $k \ge 3$]\label{thm:B}
+Let $m \ge 1$ and $k \ge 3$, and let $A = [A_{ab}]_{a,b=1}^m \in \Pp_{mk}$ be any complex Hermitian PSD matrix of arbitrary rank whose $k \times k$ diagonal blocks $A_{aa}$ are diagonal matrices. Let $G = [\per(A_{ab})]_{a,b=1}^m$ and $C = [|\per(A_{ab})|]_{a,b=1}^m$. Then $\per(A), \per(G) \in \R_{\ge 0}$ and
+\begin{equation}\label{eq:thmB}
+  \per(A) \;\ge\; \per(C) \;\ge\; |\per(G)| \;=\; \per(G) \;\ge\; 0.
+\end{equation}
+Moreover, if every diagonal block $A_{aa}$ ($1 \le a \le m$) is positive definite, then equality $\per(A) = \per(G)$ holds if and only if $A$ is block-diagonal ($A = \bigoplus_{a=1}^m A_{aa}$).
+\end{theorem}
+
+\begin{remark}[Strict strengthening over ordinary Marcus and non-PSD $|G|$]\label{rem:nonpsd}
+Theorem~\ref{thm:B} breaks completely past Tubbenhauer's $k \gtrsim 2\log_2 m$ barrier down to $k \ge 3$ for \emph{every} $m \ge 1$ and \emph{every} rank, without requiring $\per(A_{ab}) \ge 0$. Furthermore, the middle term $\per(C)$ in~\eqref{eq:thmB} is genuinely stronger than $\per(G)$, and $C = |G|$ need \emph{not} be positive semidefinite. For instance, take $m = 4, k = 3$ and $A = H \otimes E_{11} + J_4 \otimes (E_{22} + E_{33}) \in \Pp_{12}$, where $J_4$ is the $4 \times 4$ all-ones matrix, $E_{\ell\ell} = e_\ell e_\ell^*$, and $H = V^* V \in \Pp_4$ is a correlation matrix with columns of $V \in \C^{2 \times 4}$ given by $(1,0)^T$, $(\frac{1}{\sqrt{2}}, \frac{1}{\sqrt{2}})^T$, $(0,1)^T$, $(-\frac{1}{\sqrt{2}}, \frac{1}{\sqrt{2}})^T$. Then every $A_{aa} = I_3$, $G = H$, and $C = |H|$ has smallest eigenvalue $\lambda_{\min}(|G|) = 1 - \sqrt{2} \approx -0.414214 < 0$, yet
+\[
+  \per(A) = 1728.0000 \;>\; \per(|G|) = 4.0000 \;>\; \per(G) = 3.0000.
+\]
+A complex phase deformation $V_{\mathrm{cplx}}$ (checked in \idcode{anc/verify_diagonal_marcus.py}) gives $\lambda_{\min}(|G|) \approx -0.389445 < 0$ with $\per(A) \approx 1733.7552 > \per(|G|) \approx 4.1025 > \per(G) \approx 3.0100$. Because Theorem~\ref{thm:B} routes through the self-contained elementary permanent upper bound $\per(C) \le \prod_a \sqrt{1 + r_a^2}$ (Proposition~\ref{prop:elem-perm-ub}, valid for \emph{arbitrary} nonnegative $C$ with unit diagonal, requiring neither PSD-ness nor symmetry of $C$), it completely bypasses both Anari--Rezaei~\cite{AR25} and Zhang's Gaussian--Wick marginal bounds~\cite[Lemma~2.2, Eq.~(2.9), Appendix~B]{Zha26}, which depend on $C \in \Pp_m$.
+\end{remark}
+
+At $k = 2$, the universal Anari--Rezaei bound $\frac{1}{2}\log(1 + r^2)$ exceeds Zhang's Gaussian lower bound $g(r)$ for small $r$, so one needs Zhang's marginal entropy refinement (\cite[Lemma~1.5]{Zha26}), which applies whenever $G$ itself is nonnegative (making $C = G \in \Pp_m$). This yields our second all-rank theorem.
+
+\begin{theorem}[All-Rank $k=2$ Generalization of Chollet's Conjecture]\label{thm:C}
+Let $m \ge 1$ and let $A = [A_{ab}]_{a,b=1}^m \in \Pp_{2m}$ be any complex Hermitian PSD matrix of arbitrary rank whose $2 \times 2$ diagonal blocks $A_{aa}$ are diagonal and whose block permanents satisfy $\per(A_{ab}) \in \R_{\ge 0}$ for all $a, b \in \{1, \dots, m\}$. Then $\per(A), \per(G) \in \R_{\ge 0}$ and
+\begin{equation}\label{eq:thmC}
+  \per(A) \;\ge\; \per(G) \;\ge\; 0.
+\end{equation}
+Moreover, if every diagonal block $A_{aa}$ ($1 \le a \le m$) is positive definite, then equality $\per(A) = \per(G)$ holds if and only if $A$ is block-diagonal ($A = \bigoplus_{a=1}^m A_{aa}$).
+\end{theorem}
+
+\begin{remark}[Scope and open problems]\label{rem:open}
+Both Theorem~\ref{thm:B} and Theorem~\ref{thm:C} explicitly require the diagonal blocks $A_{aa}$ to be diagonal (so that diagonal congruence normalizes $A_{aa}$ to $I_k$ and every off-diagonal block $A_{ab}$ becomes an operator-norm contraction; for the opposite extremal rank-one diagonal-block regime $\operatorname{rank}(A_{aa}) \le 1$, see our companion preprint~\cite{Pet26Rank1}, \code{hexagon:2612.01706}). Two natural questions remain open: (1)~removing the hypothesis $\per(A_{ab}) \ge 0$ in Theorem~\ref{thm:C} at $k = 2$ (which reduces to establishing Zhang's marginal bound for $C = |G|$ when $G \in \Pp_m$ has signed or complex entries, where $C$ can fail to be PSD), and (2)~settling general Marcus Conjecture~9 for general non-diagonal blocks $A_{aa} \succ 0$ when $m \ge 6$ and $k < 2\log_2 m$.
+\end{remark}
+
+\subsection{Architecture of the Proofs and Formalization}
+
+Section~\ref{sec:pillar1} proves \textbf{Pillar~1}: the strict monotonicity and strict convexity in the logarithmic increment $s \mapsto h(u + e^s; u)$ for all $u \in (0, 1)$, via elementary positive-coefficient polynomial identities. Section~\ref{sec:pillar2} proves \textbf{Pillar~2}: the $2$-row Laplace--Bessel contraction-permanent bound for all $k \ge 2$, the sharp unrestricted $k=3$ row-product bound $|\per(B)|^2 \le \frac{4}{3} r_1^2 r_2^2 r_3^2$ matching Carlen--Lieb--Loss~\cite{CLL06} (together with its non-sharp but sufficient contraction corollary $\gamma_3^* = (3/4)^{1/3}$), the $k=2$ Cauchy--Schwarz and $4 \times 4$ two-block identity, and geometric-mean H\"older. Section~\ref{sec:thmB} assembles Theorem~\ref{thm:B}, giving an elementary self-contained functional-digraph proof of $\per(C) \le \prod_a \sqrt{1 + r_a^2}$, the exact rational Zhang Eq.~(B.7) log bounds, the unconditional $30$-interval rational proof of $g(21/20) > 591/2000$, and the full parameter specification of all $23$ integer Bernstein/shifted-ray polynomial certificates plus $4$ rational endpoints. Section~\ref{sec:thmC} proves Theorem~\ref{thm:C}, giving the full non-strict boundary adaptation ($\delta \le (1 + c_{ab})^{-2}$) that closes the equality clause even when off-diagonal blocks saturate the $2$-block bound ($A_{ab} = c\,I_2$). Section~\ref{sec:lean} documents the $7{,}910$-line Lean~4.27.0 formalization ($0$ resource overrides), the exact definitions and Zhang-preprint reconciliation of all five external \code{Prop} interfaces, and the ancillary Python verifier \idcode{anc/verify_diagonal_marcus.py}.
+
+\section{Pillar 1: Strict Monotonicity and Convexity in the Logarithmic Increment of \texorpdfstring{$h(u + e^s; u)$}{h(u + e\^{}s; u)}}\label{sec:pillar1}
+
+Following Zhang~\cite[Lemma~A.2, Eqs.~(A.3)--(A.4)]{Zha26}, define for $x > 0$ and $r > 0$:
+\begin{align}
+  D(x) &:= x - \log(1 + x), &
+  \beta(x) &:= \frac{1}{x(1+x)}, &
+  \phi(t) &:= \frac{t^2}{(1+t)^2}\,e^{-\beta(t)} \quad (t > 0), \label{eq:D-beta-phi} \\
+  \Phi(x) &:= D(x) - \int_0^x \phi(t)\,dt, &
+  r(x) &:= \frac{x^2}{1+x}, &
+  x(r) &:= \frac{r + \sqrt{r^2 + 4r}}{2}, \label{eq:Phi-r-x} \\
+  u(r) &:= \frac{x(r)}{1 + r} = \frac{x(1+x)}{x^2+x+1} \in (0, 1), &
+  g(r) &:= 2\left(\Phi(x(r)) - \frac{D(x(r))}{1 + r}\right). \label{eq:u-g}
+\end{align}
+Note that $x \mapsto r(x)$ is a strictly increasing bijection $(0,\infty) \to (0,\infty)$ with inverse $r \mapsto x(r)$, satisfying $x(r)^2 = r(1+x(r))$ and hence $x(r) = u(r) + r\,u(r)$ identically. For $u \in (0, 1)$ and $x > 0$, introduce the two-variable comparison function
+\begin{equation}\label{eq:h-def}
+  h(x; u) := \Phi(x) - \frac{u}{x}\,D(x).
+\end{equation}
+Notice that $h(u; u) = -\int_0^u \phi(t)\,dt < 0$, so $h(u + e^s; u) < 0$ for sufficiently negative $s$; thus Theorem~\ref{thm:pillar1} establishes strict convexity in the logarithmic increment $s = \log(x - u)$ (not log-convexity of $h$). By~\eqref{eq:u-g} and $u(r)/x(r) = 1/(1+r)$, we have the exact specialization
+\begin{equation}\label{eq:2h-eq-g}
+  2\,h\bigl(x(r);\, u(r)\bigr) = 2\,h\bigl(u(r) + r\,u(r);\, u(r)\bigr) = g(r) \qquad (r > 0).
+\end{equation}
+Differentiating~\eqref{eq:h-def} with respect to $x$ separates the dependence on $u$ affinely:
+\begin{equation}\label{eq:h-prime}
+  h'(x; u) := \frac{\partial}{\partial x} h(x; u) = A(x) + u\,B(x),
+\end{equation}
+where
+\begin{equation}\label{eq:A-B-def}
+  A(x) := \Phi'(x) = \frac{x}{1+x} - \frac{x^2}{(1+x)^2}\,e^{-\beta(x)},
+  \qquad
+  B(x) := -\frac{d}{dx}\!\left(\frac{D(x)}{x}\right) = \frac{x - (1+x)\log(1+x)}{x^2(1+x)}.
+\end{equation}
+
+\begin{theorem}[Pillar 1: Strict Monotonicity and Strict Convexity in the Logarithmic Increment]\label{thm:pillar1}
+For every $u \in (0, 1)$, the function $s \mapsto h(u + e^s; u)$ is strictly increasing and strictly convex on $\R$.
+\end{theorem}
+
+\begin{proof}
+Fix $u \in (0, 1)$ and set $x = u + e^s > u$, so $e^s = x - u > 0$. By the chain rule,
+\begin{align}
+  \frac{d}{ds}\,h(u + e^s; u) &= (x - u)\,h'(x; u), \label{eq:p1-d1} \\
+  \frac{d^2}{ds^2}\,h(u + e^s; u) &= (x - u)\,H_2(x, u), \qquad
+  H_2(x, u) := h'(x; u) + (x - u)\,h''(x; u), \label{eq:p1-d2}
+\end{align}
+where $h''(x; u) = A'(x) + u\,B'(x)$. It therefore suffices to prove that $h'(x; u) > 0$ and $H_2(x, u) > 0$ for every $x > 0$ and every $u \in (0, \min(1, x))$.
+
+\medskip
+\noindent\emph{Step 1: Signs of $B(x)$ and $B'(x)$.}
+For every $x > 0$, we have $\frac{x}{1+x} < \log(1+x)$ (since $(1+x)\log(1+x) - x$ vanishes at $x=0$ and has derivative $\log(1+x) > 0$), so $B(x) < 0$. Differentiating $B(x)$ gives
+\[
+  B'(x) = \frac{2(1+x)^2 \log(1+x) - x(2 + 3x)}{x^3(1+x)^2} = \frac{N_B(x)}{x^3},
+  \qquad
+  N_B(x) := 2\log(1+x) - \frac{x(2 + 3x)}{(1+x)^2}.
+\]
+Since $N_B(0) = 0$ and $N_B'(x) = \frac{2}{1+x} - \frac{2 + 4x}{(1+x)^3} = \frac{2x^2}{(1+x)^3} > 0$ for all $x > 0$, we conclude $N_B(x) > 0$ and hence $B'(x) > 0$ for all $x > 0$.
+
+We also recall two elementary global inequalities for $x > 0$:
+\begin{equation}\label{eq:elem-log-exp}
+  \log(1+x) < \frac{x(2+x)}{2(1+x)}
+  \qquad\text{and}\qquad
+  e^{-\beta(x)} < \frac{1}{1 + \beta(x)} = \frac{x(1+x)}{x^2 + x + 1}.
+\end{equation}
+The first holds because $\frac{x(2+x)}{2(1+x)} - \log(1+x)$ vanishes at $0$ and has derivative $\frac{x^2}{2(1+x)^2} > 0$; the second is $e^{\beta} > 1 + \beta$ for $\beta > 0$.
+
+\medskip
+\noindent\emph{Step 2: Strict monotonicity ($h'(x; u) > 0$).}
+Because $B(x) < 0$, the affine map $u \mapsto h'(x; u) = A(x) + u B(x)$ is strictly decreasing, so $h'(x; u) > h'(x; \min(1, x))$.
+\begin{itemize}[leftmargin=1.8em]
+  \item \emph{Case $0 < x \le 1$:} Here $\min(1, x) = x$. Using~\eqref{eq:A-B-def},~\eqref{eq:elem-log-exp}, and $e^{-\beta(x)} < 1$,
+  \[
+    h'(x; x) = 1 - \frac{\log(1+x)}{x} - \frac{x^2}{(1+x)^2}\,e^{-\beta(x)}
+    > 1 - \frac{2+x}{2(1+x)} - \frac{x^2}{(1+x)^2}
+    = \frac{x(1-x)}{2(1+x)^2} \ge 0.
+  \]
+  \item \emph{Case $x \ge 1$:} Here $\min(1, x) = 1$. Since $h'(x; 1) = \frac{x}{1+x} + \frac{1}{x(1+x)} - \frac{\log(1+x)}{x^2} - \frac{x^2}{(1+x)^2}e^{-\beta(x)}$ is decreasing in both $\log(1+x)$ and $e^{-\beta(x)}$, substituting both inequalities in~\eqref{eq:elem-log-exp} gives
+  \[
+    h'(x; 1) > \frac{x}{x^2 + x + 1} - \frac{1}{2(1+x)}
+    = \frac{x^2 + x - 1}{2(1+x)(x^2 + x + 1)} > 0,
+  \]
+  since $x = 1 + t$ ($t \ge 0$) gives $x^2 + x - 1 = t^2 + 3t + 1 > 0$.
+\end{itemize}
+Hence $h'(x; u) > 0$ for all $x > 0$ and $u \in (0, \min(1, x))$.
+
+\medskip
+\noindent\emph{Step 3: Strict convexity ($H_2(x, u) > 0$).}
+Expanding~\eqref{eq:p1-d2} as a quadratic in $u$ gives
+\[
+  H_2(x, u) = \bigl(A(x) + x A'(x)\bigr) + u\bigl(B(x) - A'(x) + x B'(x)\bigr) - u^2 B'(x).
+\]
+Since $B'(x) > 0$ by Step~1, the map $u \mapsto H_2(x, u)$ is strictly concave on $\R$. Therefore, for every $u \in (0, \min(1, x))$,
+\[
+  H_2(x, u) \;>\; \min\bigl(H_2(x, 0),\; H_2(x, \min(1, x))\bigr).
+\]
+We verify positivity at all three boundary regimes:
+\begin{itemize}[leftmargin=1.8em]
+  \item \emph{Left endpoint $u = 0$ (all $x > 0$):} Direct differentiation of $A(x)$ gives
+  \[
+    A'(x) = \frac{1}{(1+x)^2} - \frac{2x^2 + 4x + 1}{(1+x)^4}\,e^{-\beta(x)},
+  \]
+  and hence
+  \[
+    H_2(x, 0) = A(x) + x A'(x)
+    = \frac{x\bigl[(x^3 + 4x^2 + 5x + 2) - (x^3 + 4x^2 + 5x + 1)\,e^{-\beta(x)}\bigr]}{(1+x)^4}
+    > \frac{x}{(1+x)^4} > 0,
+  \]
+  using $e^{-\beta(x)} < 1$.
+  \item \emph{Right endpoint $u = x$ ($0 < x \le 1$):} By~\eqref{eq:p1-d2}, $H_2(x, x) = h'(x; x) > 0$ by Step~2.
+  \item \emph{Right endpoint $u = 1$ ($x \ge 1$):} Collecting the coefficient of $e^{-\beta(x)}$ in $H_2(x, 1) = A(x) + B(x) + (x-1)(A'(x) + B'(x))$ yields
+  \[
+    \frac{\partial H_2(x, 1)}{\partial(e^{-\beta(x)})} = -\frac{P_E(x)}{(1+x)^4},
+    \qquad P_E(x) := x^4 + 4x^3 + 3x^2 - 3x - 1.
+  \]
+  Setting $x = 1 + t$ ($t \ge 0$) gives $P_E(1 + t) = t^4 + 8t^3 + 21t^2 + 19t + 4 > 0$, so $H_2(x, 1)$ is strictly decreasing in $e^{-\beta(x)}$. Applying $e^{-\beta(x)} < \frac{x(1+x)}{x^2+x+1}$ from~\eqref{eq:elem-log-exp} yields the exact algebraic lower bound
+  \begin{equation}\label{eq:H2-1-lb}
+    H_2(x, 1) \;>\; \frac{4x^4 + 3x^3 + 5x^2 + 6x + 2}{x^2(1+x)^3(x^2 + x + 1)} + \frac{x - 2}{x^3}\log(1+x).
+  \end{equation}
+  For $x \ge 2$, the first term on the right-hand side of~\eqref{eq:H2-1-lb} is strictly positive and the second term is nonnegative (vanishing at $x = 2$ and positive for $x > 2$), so $H_2(x, 1) > 0$. For $1 \le x \le 2$, the factor $(x - 2)/x^3$ is nonpositive; substituting $\log(1+x) < \frac{x(2+x)}{2(1+x)}$ into~\eqref{eq:H2-1-lb} and expanding at $x = 1 + t$ ($t \in [0, 1]$) gives
+  \[
+    H_2(x, 1) \;>\; \frac{t^4 + 7t^3 + 23t^2 + 26t + 4}{2(1+x)^3(x^2 + x + 1)} \;>\; 0.
+  \]
+\end{itemize}
+Thus $H_2(x, u) > 0$ on the entire domain, proving strict convexity of $s \mapsto h(u + e^s; u)$.
+\end{proof}
+
+\begin{corollary}[Geometric-Mean Jensen and Tangent-Line Lower Bound]\label{cor:pillar1}
+Let $u \in (0, 1)$.
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item For every $k \ge 1$ and every $s_1, \dots, s_k > 0$,
+  \begin{equation}\label{eq:p1-jensen}
+    \sum_{\ell=1}^k h(u + s_\ell; u) \;\ge\; k\,h\!\left(u + \left(\prod_{\ell=1}^k s_\ell\right)^{1/k};\; u\right).
+  \end{equation}
+  \item For every $r > 0$ and every $c \in (0, 1]$, writing $x = x(r)$ and $u = u(r)$,
+  \begin{equation}\label{eq:p1-tangent}
+    h\bigl(u + c\,r\,u;\; u\bigr) \;\ge\; \frac{1}{2}\,g(r) - \log(1/c)\,r\,u\,h'(x; u).
+  \end{equation}
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+For~(i), apply Jensen's inequality to the convex function $f(y) := h(u + e^y; u)$ at $y_\ell = \log s_\ell$. For~(ii), apply the supporting tangent inequality $f(y) \ge f(y_0) + f'(y_0)(y - y_0)$ at $y_0 = \log(ru)$ and $y = \log(cru) = y_0 - \log(1/c)$, using $u + ru = x(r)$, $f(y_0) = h(x; u) = \frac{1}{2}g(r)$ from~\eqref{eq:2h-eq-g}, and $f'(y_0) = r\,u\,h'(x; u)$ from~\eqref{eq:p1-d1}.
+\end{proof}
+
+\section{Pillar 2: Contraction-Permanent Row-Norm Inequalities}\label{sec:pillar2}
+
+For a matrix $B \in M_k(\C)$, denote its operator norm by $\|B\|_\op := \sup_{\|v\|_2 \le 1} \|Bv\|_2$, its row norms by $r_\ell(B) := \|B[\ell, :]\|_2 = (\sum_{j=1}^k |B_{\ell j}|^2)^{1/2}$ ($1 \le \ell \le k$), and its Frobenius norm by $\|B\|_F := (\sum_{\ell,j=1}^k |B_{\ell j}|^2)^{1/2}$. We call $B$ a \emph{contraction} if $\|B\|_\op \le 1$.
+
+\begin{lemma}[Exact $2$-Row Permanent Sum Identity]\label{lem:2row}
+For every $k \ge 2$ and all vectors $u, v \in \C^k$,
+\begin{align}
+  \sum_{1 \le j_1 < j_2 \le k} |u_{j_1} v_{j_2} + u_{j_2} v_{j_1}|^2
+  &= \|u\|_2^2 \|v\|_2^2 + |\langle u, v \rangle|^2 - 2\sum_{j=1}^k |u_j|^2 |v_j|^2 \label{eq:2row-id} \\
+  &\le \left(2 - \frac{2}{k}\right) \|u\|_2^2 \|v\|_2^2. \label{eq:2row-le}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+Expanding the left-hand side of~\eqref{eq:2row-id},
+\begin{align*}
+  \sum_{1 \le j_1 < j_2 \le k} |u_{j_1} v_{j_2} + u_{j_2} v_{j_1}|^2
+  &= \sum_{1 \le j_1 < j_2 \le k} \bigl(|u_{j_1}|^2 |v_{j_2}|^2 + |u_{j_2}|^2 |v_{j_1}|^2 + 2\operatorname{Re}(u_{j_1} \overline{v_{j_1}} \overline{u_{j_2}} v_{j_2})\bigr) \\
+  &= \sum_{j_1 \neq j_2} |u_{j_1}|^2 |v_{j_2}|^2 + \sum_{j_1 \neq j_2} \overline{u_{j_1}} v_{j_1} u_{j_2} \overline{v_{j_2}} \\
+  &= \Bigl(\|u\|_2^2 \|v\|_2^2 - \sum_{j=1}^k |u_j|^2 |v_j|^2\Bigr) + \Bigl(|\langle u, v \rangle|^2 - \sum_{j=1}^k |u_j|^2 |v_j|^2\Bigr),
+\end{align*}
+which is~\eqref{eq:2row-id}. By Cauchy--Schwarz, $|\langle u, v \rangle|^2 \le (\sum_{j=1}^k |u_j||v_j|)^2 \le k \sum_{j=1}^k |u_j|^2 |v_j|^2$ and $|\langle u, v \rangle|^2 \le \|u\|_2^2 \|v\|_2^2$; therefore
+\[
+  |\langle u, v \rangle|^2 - 2\sum_{j=1}^k |u_j|^2 |v_j|^2 \;\le\; \left(1 - \frac{2}{k}\right) |\langle u, v \rangle|^2 \;\le\; \left(1 - \frac{2}{k}\right) \|u\|_2^2 \|v\|_2^2,
+\]
+yielding~\eqref{eq:2row-le}.
+\end{proof}
+
+\begin{lemma}[Multilinear Tensor-Power Bessel Inequality]\label{lem:bessel}
+Let $B \in M_k(\C)$ be a contraction ($\|B\|_\op \le 1$). For any subset $I \subset \{1, \dots, k\}$ of cardinality $r \in \{0, 1, \dots, k\}$,
+\begin{equation}\label{eq:bessel}
+  \sum_{\substack{J \subset \{1,\dots,k\} \\ |J| = r}} \bigl|\per(B[I \mid J])\bigr|^2 \;\le\; 1.
+\end{equation}
+In particular (taking $r = k$), $|\per(B)| \le 1$.
+\end{lemma}
+
+\begin{proof}
+If $r = 0$, the empty permanent equals $1$ and~\eqref{eq:bessel} is $1 \le 1$. For $r \ge 1$, write $I = \{i_1 < \dots < i_r\}$ and equip $\mathcal{H}_r := (\C^k)^{\otimes r}$ with its standard product inner product (conjugate-linear in the first slot and linear in the second). Let $P_+ \in \operatorname{End}(\mathcal{H}_r)$ be the orthogonal projection onto $\Sym^r(\C^k)$, defined by $P_+(w_1 \otimes \dots \otimes w_r) = \frac{1}{r!}\sum_{\sigma \in S_r} w_{\sigma(1)} \otimes \dots \otimes w_{\sigma(r)}$. For each $r$-element subset $J = \{j_1 < \dots < j_r\} \subset \{1, \dots, k\}$, define
+\[
+  f_J := \sqrt{r!}\,P_+(e_{j_1} \otimes \dots \otimes e_{j_r})
+  = \frac{1}{\sqrt{r!}} \sum_{\sigma \in S_r} e_{j_{\sigma(1)}} \otimes \dots \otimes e_{j_{\sigma(r)}}.
+\]
+Since the elementary basis tensors $e_{j_{\sigma(1)}} \otimes \dots \otimes e_{j_{\sigma(r)}}$ for distinct pairs $(J, \sigma)$ are pairwise orthogonal unit vectors, $\{f_J : |J| = r\}$ is an \emph{orthonormal} family in $\mathcal{H}_r$. Now let $B^T \in M_k(\C)$ be the transpose of $B$; since $\|B^T\|_\op = \|B\|_\op \le 1$, its $r$-fold tensor power $(B^T)^{\otimes r}$ is a contraction on $\mathcal{H}_r$. Set $w := (B^T)^{\otimes r} f_I \in \mathcal{H}_r$, so $\|w\|_2 \le \|f_I\|_2 = 1$. Since both $f_J$ and $f_I$ carry a factor of $\sqrt{r!}$ and $(B^T)^{\otimes r}$ commutes with $P_+ = P_+^* = P_+^2$,
+\[
+  \langle f_J, w \rangle
+  = r!\,\langle P_+(e_{j_1} \otimes \dots \otimes e_{j_r}),\, (B^T e_{i_1}) \otimes \dots \otimes (B^T e_{i_r}) \rangle
+  = \sum_{\sigma \in S_r} \prod_{a=1}^r B_{i_a, j_{\sigma(a)}}
+  = \per(B[I \mid J])
+\]
+for every $J$ with $|J| = r$. Applying Bessel's inequality to the orthonormal family $\{f_J\}$ therefore yields
+\[
+  \sum_{|J|=r} \bigl|\per(B[I \mid J])\bigr|^2
+  = \sum_{|J|=r} \bigl|\langle f_J, w \rangle\bigr|^2
+  \le \|w\|_2^2 \le 1. \qedhere
+\]
+\end{proof}
+
+\begin{theorem}[Pillar 2: Contraction-Permanent Row-Norm Inequalities]\label{thm:pillar2}
+Let $k \ge 2$ and let $B \in M_k(\C)$ be a contraction ($\|B\|_\op \le 1$) with row norms $r_\ell = \|B[\ell, :]\|_2$. Define
+\begin{equation}\label{eq:gamma-def}
+  \gamma_k := \sqrt{\frac{k}{2(k-1)}},
+  \qquad
+  \gamma_3^* := \left(\frac{3}{4}\right)^{1/3} = \frac{3}{6^{2/3}},
+  \qquad
+  \gamma_k^* :=
+  \begin{cases}
+    1, & k = 2, \\
+    \gamma_3^*, & k = 3, \\
+    \gamma_k, & k \ge 4.
+  \end{cases}
+\end{equation}
+Then:
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item \emph{(All $k \ge 2$, $2$-row Laplace--Bessel bound)}
+  \begin{equation}\label{eq:p2-gen}
+    |\per(B)| \;\le\; \sqrt{2 - \frac{2}{k}}\left(\prod_{\ell=1}^k r_\ell^2\right)^{1/k},
+    \qquad\text{i.e.,}\qquad
+    \left(\prod_{\ell=1}^k r_\ell^2\right)^{1/k} \;\ge\; \gamma_k\,|\per(B)|.
+  \end{equation}
+  \item \emph{(Sharp unrestricted $k = 3$ row-product bound and contraction corollary)} For arbitrary $B \in M_3(\C)$, $|\per(B)|^2 \le \frac{4}{3} r_1^2 r_2^2 r_3^2$ (sharp, attained e.g.\ at $B = J_3$ and matching the $k = 3$ case of Carlen--Lieb--Loss~\cite{CLL06}); if $B$ is a contraction, then
+  \begin{equation}\label{eq:p2-k3}
+    \left(\prod_{\ell=1}^3 r_\ell^2\right)^{1/3} \;\ge\; \gamma_3^*\,|\per(B)|.
+  \end{equation}
+  \item \emph{($k = 2$ Cauchy--Schwarz and $4 \times 4$ two-block identity)} For arbitrary $B \in M_2(\C)$, $|\per(B)| \le r_1 r_2$ and
+  \begin{equation}\label{eq:p2-k2-2blk}
+    \per\!\begin{pmatrix} I_2 & B \\ B^* & I_2 \end{pmatrix}
+    \;=\; 1 + \|B\|_F^2 + |\per(B)|^2
+    \;\ge\; \bigl(1 + |\per(B)|\bigr)^2.
+  \end{equation}
+  \item \emph{(Unified bound)} For every $k \ge 2$ and every contraction $B \in M_k(\C)$,
+  \begin{equation}\label{eq:p2-unified}
+    \left(\prod_{\ell=1}^k r_\ell^2\right)^{1/k} \;\ge\; \gamma_k^*\,|\per(B)|.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(i), fix any pair of distinct rows $1 \le \ell_1 < \ell_2 \le k$ and expand $\per(B)$ by $2$-row Laplace expansion along $I_2 = \{\ell_1, \ell_2\}$:
+\[
+  \per(B) = \sum_{1 \le j_1 < j_2 \le k} \per\bigl(B[\{\ell_1,\ell_2\} \mid \{j_1,j_2\}]\bigr)\,\per\bigl(B[I_2^c \mid \{j_1,j_2\}^c]\bigr).
+\]
+By Cauchy--Schwarz, Lemma~\ref{lem:2row} applied to rows $u = B[\ell_1,:]$ and $v = B[\ell_2,:]$, and Lemma~\ref{lem:bessel} applied to $I_2^c$ (cardinality $k - 2$),
+\[
+  |\per(B)|^2
+  \;\le\; \left(\sum_{j_1 < j_2} |B_{\ell_1 j_1} B_{\ell_2 j_2} + B_{\ell_1 j_2} B_{\ell_2 j_1}|^2\right)
+          \left(\sum_{|J^c| = k-2} |\per(B[I_2^c \mid J^c])|^2\right)
+  \;\le\; \left(2 - \frac{2}{k}\right) r_{\ell_1}^2 r_{\ell_2}^2 \cdot 1.
+\]
+Multiplying this bound over all $\binom{k}{2} = \frac{k(k-1)}{2}$ pairs $\{\ell_1, \ell_2\}$ yields
+\[
+  |\per(B)|^{k(k-1)} \;\le\; \left(2 - \frac{2}{k}\right)^{k(k-1)/2} \prod_{\ell=1}^k r_\ell^{2(k-1)},
+\]
+and taking the $(k(k-1))$-th root gives~\eqref{eq:p2-gen}.
+
+For~(ii) ($k=3$), $1$-row Laplace expansion along row~$1$, Cauchy--Schwarz, and Lemma~\ref{lem:2row} at $k=3$ ($2 - 2/3 = 4/3$) yield
+\[
+  |\per(B)|^2
+  = \left|\sum_{j=1}^3 B_{1j}\,\per(B[\{2,3\} \mid \{j\}^c])\right|^2
+  \le r_1^2 \sum_{1 \le j_1 < j_2 \le 3} |B_{2 j_1} B_{3 j_2} + B_{2 j_2} B_{3 j_1}|^2
+  \le \frac{4}{3}\,r_1^2 r_2^2 r_3^2.
+\]
+If $\|B\|_\op \le 1$, then $|\per(B)| \le 1$ by Lemma~\ref{lem:bessel}, so $|\per(B)|^3 \le |\per(B)|^2 \le \frac{4}{3} r_1^2 r_2^2 r_3^2$. Taking cube roots gives $\gamma_3^* |\per(B)| \le (r_1^2 r_2^2 r_3^2)^{1/3}$ with $\gamma_3^* = (3/4)^{1/3} = 3/6^{2/3}$.
+
+For~(iii) ($k=2$), $|\per(B)| = |B_{11}B_{22} + B_{12}B_{21}| \le (|B_{11}|^2 + |B_{12}|^2)^{1/2}(|B_{22}|^2 + |B_{21}|^2)^{1/2} = r_1 r_2$ by Cauchy--Schwarz. Expanding the permanent of $\left(\begin{smallmatrix} I_2 & B \\ B^* & I_2 \end{smallmatrix}\right)$ by $2$-row Laplace along the first two rows yields the $6$ column pairs $\{1,2\}$ (contributing $1 \cdot 1 = 1$), $\{1,3\}, \{1,4\}, \{2,3\}, \{2,4\}$ (contributing $|B_{21}|^2 + |B_{22}|^2 + |B_{11}|^2 + |B_{12}|^2 = \|B\|_F^2$), and $\{3,4\}$ (contributing $\per(B)\per(B^*) = |\per(B)|^2$), establishing the identity in~\eqref{eq:p2-k2-2blk}. The inequality follows from $2|\per(B)| \le 2|B_{11}||B_{22}| + 2|B_{12}||B_{21}| \le \|B\|_F^2$ by AM--GM. Part~(iv) combines~(i)--(iii).
+\end{proof}
+
+\begin{remark}[Sharpness scope at $k = 3$ and relation to Carlen--Lieb--Loss]\label{rem:k3-sharp}
+The unrestricted inequality $|\per(B)| \le \frac{2}{\sqrt{3}}\,r_1 r_2 r_3$ in Theorem~\ref{thm:pillar2}(ii) is the $k = 3$ instance ($3!\,3^{-3/2} = 2/\sqrt{3}$) of the sharp Hadamard-type permanent inequality $|\per(B)| \le k!\,k^{-k/2} \prod_{\ell=1}^k r_\ell$ of Carlen, Lieb, and Loss~\cite{CLL06} (attained whenever all entries of $B$ have equal modulus and aligned row phases, e.g.\ $B = J_3$); the proof above provides a $3$-line elementary derivation at $k = 3$ from Lemma~\ref{lem:2row}. By contrast, the derived contraction constant $\gamma_3^* = (3/4)^{1/3} \approx 0.908560$ in~\eqref{eq:p2-k3} is \emph{not} sharp as a lower bound on $(r_1^2 r_2^2 r_3^2)^{1/3} / |\per(B)|$ over contractions $\|B\|_\op \le 1$: letting $p := |\per(B)|$, $1$-row expansion and Lemma~\ref{lem:bessel} already give $p \le r_\ell$ for each $\ell \in \{1, 2, 3\}$, whence $(r_1^2 r_2^2 r_3^2)^{1/3} \ge p^2$; combining this with $(r_1^2 r_2^2 r_3^2)^{1/3} \ge (3/4)^{1/3} p^{2/3}$ immediately yields
+\[
+  \frac{(r_1^2 r_2^2 r_3^2)^{1/3}}{p}
+  \;\ge\; \max\bigl\{p,\; (3/4)^{1/3} p^{-1/3}\bigr\}
+  \;\ge\; (3/4)^{1/4} \;\approx\; 0.930605 \;>\; (3/4)^{1/3}.
+\]
+Nevertheless, the simpler value $\gamma_3^* = (3/4)^{1/3}$ already suffices for every scalar certificate in Section~\ref{sec:thmB} and is the exact constant formalized in \idcode{Pillar2_ContractionPermanent.lean}.
+\end{remark}
+
+We also record the elementary geometric-mean H\"older inequality used in Section~\ref{sec:thmB}.
+
+\begin{lemma}[Geometric-Mean H\"older Inequality]\label{lem:holder}
+Let $k \ge 1$, let $S$ be a finite set, and let $f_{b,\ell} \ge 0$ for $b \in S$, $1 \le \ell \le k$. Then
+\[
+  \sum_{b \in S} \left(\prod_{\ell=1}^k f_{b,\ell}\right)^{1/k}
+  \;\le\; \left(\prod_{\ell=1}^k \sum_{b \in S} f_{b,\ell}\right)^{1/k}.
+\]
+\end{lemma}
+
+\begin{proof}
+Set $T_\ell := \sum_{b \in S} f_{b,\ell}$. If some $T_{\ell_0} = 0$, then $f_{b,\ell_0} = 0$ for every $b \in S$, and both sides vanish. Otherwise $T_\ell > 0$ for all $\ell$, and AM--GM gives
+\[
+  \sum_{b \in S} \left(\prod_{\ell=1}^k \frac{f_{b,\ell}}{T_\ell}\right)^{1/k}
+  \;\le\; \sum_{b \in S} \frac{1}{k}\sum_{\ell=1}^k \frac{f_{b,\ell}}{T_\ell}
+  \;=\; \frac{1}{k}\sum_{\ell=1}^k \frac{T_\ell}{T_\ell} = 1. \qedhere
+\]
+\end{proof}
+
+\section{Proof of Theorem B: Strong Modulus Marcus for All \texorpdfstring{$m \ge 1$, $k \ge 3$}{m >= 1, k >= 3}}\label{sec:thmB}
+
+\subsection{Gram Structure, Normalization, and Isolated Blocks}
+
+Let $A = [A_{ab}]_{a,b=1}^m \in \Pp_{mk}$ have diagonal diagonal-blocks $A_{aa}$.
+
+\begin{lemma}[PSD Block-Permanent Matrix and Modulus Step]\label{lem:G-psd}
+For any $A \in \Pp_{mk}$, the block-permanent matrix $G = [\per(A_{ab})]_{a,b=1}^m$ belongs to $\Pp_m$. Consequently, $\per(A), \per(G) \in \R_{\ge 0}$ and
+\[
+  \per(C) \;\ge\; |\per(G)| \;=\; \per(G) \;\ge\; 0.
+\]
+\end{lemma}
+
+\begin{proof}
+Factor $A = V^* V$ with $mk$ columns $v_{a,\ell} \in \C^{mk}$ ($1 \le a \le m$, $1 \le \ell \le k$). In $\Sym^k(\C^{mk}) \subset (\C^{mk})^{\otimes k}$, define the packet vectors $F_a := \sqrt{k!}\,P_+(v_{a,1} \otimes \dots \otimes v_{a,k})$. Then
+\[
+  \langle F_a, F_b \rangle
+  = k!\,\langle P_+(v_{a,1} \otimes \dots \otimes v_{a,k}),\, v_{b,1} \otimes \dots \otimes v_{b,k} \rangle
+  = \sum_{\sigma \in S_k} \prod_{\ell=1}^k \langle v_{a,\ell}, v_{b,\sigma(\ell)} \rangle
+  = \per(A_{ab}) = G_{ab},
+\]
+so $G$ is the Gram matrix of $\{F_1, \dots, F_m\}$ and hence $G \in \Pp_m$. For any $M \in \Pp_n$ with Gram factorization $M_{ij} = \langle w_i, w_j \rangle$, the same symmetrization gives $\per(M) = \|\sqrt{n!}\,P_+(w_1 \otimes \dots \otimes w_n)\|_2^2 \in \R_{\ge 0}$. Thus $\per(A) \ge 0$ and $\per(G) \ge 0$, and the triangle inequality yields
+\[
+  \per(G) = |\per(G)| = \left|\sum_{\sigma \in S_m} \prod_{a=1}^m G_{a,\sigma(a)}\right|
+  \le \sum_{\sigma \in S_m} \prod_{a=1}^m |G_{a,\sigma(a)}| = \per(C). \qedhere
+\]
+\end{proof}
+
+\noindent\emph{Zero-diagonal and congruence normalization.}
+If some diagonal entry $A_{ii} = 0$, then since $A \in \Pp_{mk}$, Cauchy--Schwarz $|A_{ij}|^2 \le A_{ii} A_{jj} = 0$ forces row~$i$ and column~$i$ of $A$ to vanish identically. Hence $\per(A) = 0$, and the entire block row and column of $G$ and $C$ containing index~$i$ also vanish, giving $\per(A) = \per(C) = \per(G) = 0$.
+
+Assume now that every diagonal entry of $A$ is strictly positive. Because each $A_{aa}$ is diagonal, $A_{aa} = D_a \succ 0$ with $D_a = \diag(d_{a,1}, \dots, d_{a,k})$, $d_{a,\ell} > 0$. Setting $D := \bigoplus_{a=1}^m D_a \succ 0$ and $A' := D^{-1/2} A D^{-1/2} \in \Pp_{mk}$ gives $A'_{aa} = I_k$ for every $a \in \{1, \dots, m\}$, multiplies $\per(A)$, $\per(C)$, and $\per(G)$ by the same positive constant $(\det D)^{-1} = \prod_{a,\ell} d_{a,\ell}^{-1}$, and preserves block-diagonality ($A'$ is block-diagonal iff $A$ is block-diagonal). Thus it suffices to prove Theorem~\ref{thm:B} for \emph{block-normalized} matrices $A \in \Pp_{mk}$ satisfying $A_{aa} = I_k$ for all $a \in \{1, \dots, m\}$.
+
+In any block-normalized $A = V^* V \in \Pp_{mk}$, each $k$-column frame $V_a = [v_{a,1}, \dots, v_{a,k}]$ satisfies $V_a^* V_a = I_k$ (orthonormal columns), so every off-diagonal block $A_{ab} = V_a^* V_b$ satisfies $\|A_{ab}\|_\op \le \|V_a^*\|_\op \|V_b\|_\op = 1$; that is, every $A_{ab}$ is a contraction.
+
+\subsection{Balance Parameters, Block Gaussian Lower Bound, and Elementary Permanent Upper Bound}
+
+We establish Theorem~\ref{thm:B} for block-normalized $A$ ($A_{aa} = I_k$) by induction on $m \ge 1$, proving simultaneously that $\per(C) \le \per(A)$ and that $\per(C) < \per(A)$ whenever $C \neq I_m$.
+
+For $m = 1$, $A = I_k$ and $C = I_1$, giving $\per(A) = 1 = \per(C)$ with $C = I_1$ vacuously. For $m \ge 2$, suppose first that some block $a_0 \in \{1, \dots, m\}$ is \emph{isolated} in $C$, meaning $c_{a_0 b} = |\per(A_{a_0 b})| = 0$ for all $b \neq a_0$. Then $\per(C) = c_{a_0 a_0} \per(C[-a_0]) = \per(C[-a_0])$, while Lieb's permanental inequality~\cite{Lieb66} gives $\per(A) \ge \per(A_{a_0 a_0})\per(A[-a_0]) = \per(A[-a_0])$. Applying the induction hypothesis to the $(m-1)$-block submatrix $A[-a_0]$ immediately gives $\per(C) = \per(C[-a_0]) \le \per(A[-a_0]) \le \per(A)$, with strict inequality whenever $C \neq I_m$ (since $C[-a_0] \neq I_{m-1}$).
+
+Suppose now that $C$ has \emph{no isolated blocks}:
+\begin{equation}\label{eq:no-iso}
+  d_- := \min_{1 \le a \le m} \sum_{b \neq a} c_{ab} \;>\; 0.
+\end{equation}
+Notice that $C \neq I_m$ automatically in this case, and we will prove strict inequality $\per(C) < \per(A)$.
+
+\medskip
+\noindent\emph{Step 1: Monotone fixed-point balance parameters (zero PSD assumption on $C$).}
+By Zhang~\cite[Lemma~1.3, Step~1]{Zha26} (whose monotone iteration uses \emph{only} $c_{ab} \ge 0$ and $d_- > 0$, requiring no PSD property of $C$; formalized directly in \idcode{exists_balance_params}), the function $\psi(r) := r u(r) = x(r) - u(r)$ is strictly increasing from $0$ to $\infty$, and the coordinatewise monotone operator $T_a(r) := \psi^{-1}\bigl(\sum_{b \neq a} c_{ab} u(r_b)\bigr)$ maps a compact box $[r_{\min}, r_{\max}]^m \subset (0, \infty)^m$ into itself, yielding a fixed point $r_1, \dots, r_m > 0$ with $u_a := u(r_a) \in (0, 1)$ solving
+\begin{equation}\label{eq:balance}
+  r_a u_a \;=\; \sum_{b \neq a} c_{ab}\,u_b \qquad (1 \le a \le m).
+\end{equation}
+
+\medskip
+\noindent\emph{Step 2: Block Gaussian lower bound via Zhang Lemma~3.1, H\"older, Pillar~1, and Pillar~2.}
+Assign block-constant positive weights $w_{a,\ell} := u_a \in (0, 1)$ to all $mk$ indices $(a, \ell)$. Because $A_{aa} = I_k$, the shifted variances appearing in Zhang's complex-Gaussian covariance-change lower bound~\cite[Lemma~3.1 and Eqs.~(3.6)--(3.9)]{Zha26} split cleanly as
+\[
+  x_{a,\ell} := \sum_{b=1}^m \sum_{j=1}^k |A_{(a,\ell),(b,j)}|^2\,w_{b,j}
+  = u_a + s_{a,\ell},
+  \qquad
+  s_{a,\ell} := \sum_{b \neq a} \|A_{ab}[\ell, :]\|_2^2\,u_b.
+\]
+Crucially, for every block $a$, condition~\eqref{eq:no-iso} provides at least one $b \neq a$ with $c_{ab} = |\per(A_{ab})| > 0$; hence every row of $A_{ab}$ must be nonzero ($\|A_{ab}[\ell, :]\|_2 > 0$ for all $1 \le \ell \le k$), which guarantees $s_{a,\ell} > 0$ strictly for every $(a, \ell)$. Applying Lemma~\ref{lem:holder} (with $f_{b,\ell} = \|A_{ab}[\ell, :]\|_2^2\,u_b$), Theorem~\ref{thm:pillar2}(iv) (since each $A_{ab}$ is a contraction), and~\eqref{eq:balance} gives, for every $a \in \{1, \dots, m\}$,
+\begin{equation}\label{eq:geom-s-lb}
+  \left(\prod_{\ell=1}^k s_{a,\ell}\right)^{1/k}
+  \;\ge\; \sum_{b \neq a} \left(\prod_{\ell=1}^k \|A_{ab}[\ell, :]\|_2^2\right)^{1/k} u_b
+  \;\ge\; \gamma_k^* \sum_{b \neq a} c_{ab}\,u_b
+  \;=\; \gamma_k^*\,r_a u_a.
+\end{equation}
+Since $A \in \Pp_{mk}$ has unit diagonal, Lieb's inequality gives $\per(A) \ge 1 > 0$. Applying Zhang's complex-Gaussian subharmonic lower bound~\cite[Lemma~3.1, Eqs.~(3.6)--(3.9)]{Zha26} to $A$ with weights $w_{a,\ell} = u_a$, followed by Corollary~\ref{cor:pillar1}(i) (geometric-mean Jensen), Theorem~\ref{thm:pillar1} (strict monotonicity in $s_{a,\ell}$), and~\eqref{eq:geom-s-lb}, we obtain
+\begin{align}
+  \log\per(A)
+  &\;\ge\; \sum_{a=1}^m \sum_{\ell=1}^k h(u_a + s_{a,\ell};\; u_a) \nonumber \\
+  &\;\ge\; \sum_{a=1}^m k\,h\!\left(u_a + \left(\prod_{\ell=1}^k s_{a,\ell}\right)^{1/k};\; u_a\right)
+  \;\ge\; \sum_{a=1}^m k\,h\bigl(u_a + \gamma_k^*\,r_a u_a;\; u_a\bigr). \label{eq:block-gauss-lb}
+\end{align}
+
+\medskip
+\noindent\emph{Step 3: Self-contained elementary permanent upper bound (zero PSD and zero entropy assumption on $C$).}
+Remarkably, the upper bound $\log\per(C) \le \sum_{a=1}^m \frac{1}{2}\log(1 + r_a^2)$ used in Theorem~\ref{thm:B} requires neither the PSD property nor symmetry of $C$, and admits a $6$-line completely elementary proof that eliminates the Anari--Rezaei entropy dependency~\cite{AR25} from the mathematical proof of Theorem~\ref{thm:B}.
+
+\begin{proposition}[Elementary Functional-Digraph Permanent Upper Bound]\label{prop:elem-perm-ub}
+Let $C = (c_{ab}) \in M_m(\R_{\ge 0})$ be any nonnegative matrix with $c_{aa} = 1$ for all $1 \le a \le m$, and let $u_1, \dots, u_m > 0$ and $r_1, \dots, r_m \ge 0$ satisfy the row-balance equations $r_a u_a = \sum_{b \neq a} c_{ab} u_b$ ($1 \le a \le m$). Then
+\begin{equation}\label{eq:ar-ub}
+  \per(C) \;\le\; \prod_{a=1}^m \sqrt{1 + r_a^2},
+  \qquad\text{i.e.,}\qquad
+  \log\per(C) \;\le\; \sum_{a=1}^m \frac{1}{2}\log(1 + r_a^2).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Set $D := \diag(u_1, \dots, u_m)$ and write $D^{-1} C D = I_m + R$, so $R \ge 0$, $R_{aa} = 0$, every row $a$ of $R$ has sum $\sum_{b \neq a} R_{ab} = u_a^{-1} \sum_{b \neq a} c_{ab} u_b = r_a$, and diagonal similarity preserves the permanent: $\per(I_m + R) = \per(D^{-1} C D) = \per(C)$. Since $\per(I_m + R)$ is separately affine in each row of $R$, its maximum over the product of row simplices $\{R \in M_m(\R_{\ge 0}) : R_{aa} = 0,\; \sum_{b \neq a} R_{ab} = r_a\}$ is attained at an extreme point $R^*$ where each row $a$ places its entire off-diagonal mass $r_a$ on a single column $f(a) \neq a$. In the resulting functional digraph $G_f = ([m], \{(a, f(a))\})$, every vertex has out-degree~$1$, so its directed cycles $\mathcal{C}$ are pairwise vertex-disjoint and satisfy $|\mathcal{C}| \ge 2$ (as $f(a) \neq a$). A permutation $\sigma \in S_m$ contributes a nonzero term to $\per(I_m + R^*)$ if and only if on every cycle $\mathcal{C}$ of $G_f$ it acts either as the identity or as $f$, and fixes every non-cycle vertex; hence
+\[
+  \per(I_m + R^*) \;=\; \prod_{\mathcal{C}} \left(1 + \prod_{a \in \mathcal{C}} r_a\right).
+\]
+For each directed cycle $\mathcal{C}$ (fixing any $a_0 \in \mathcal{C}$ and letting $S_1 := \{a_0\}$ and $S_2 := \mathcal{C} \setminus \{a_0\}$, which are distinct nonempty proper subsets since $|\mathcal{C}| \ge 2$), expanding the product and applying AM--GM gives
+\[
+  \prod_{a \in \mathcal{C}} (1 + r_a^2)
+  \;=\; 1 + \prod_{a \in \mathcal{C}} r_a^2 + \sum_{\emptyset \neq S \subsetneq \mathcal{C}} \prod_{a \in S} r_a^2
+  \;\ge\; 1 + \prod_{a \in \mathcal{C}} r_a^2 + \prod_{a \in S_1} r_a^2 + \prod_{a \in S_2} r_a^2
+  \;\ge\; \left(1 + \prod_{a \in \mathcal{C}} r_a\right)^{\!2},
+\]
+so $1 + \prod_{a \in \mathcal{C}} r_a \le \prod_{a \in \mathcal{C}} \sqrt{1 + r_a^2}$. Since each non-cycle vertex $a$ satisfies $\sqrt{1 + r_a^2} \ge 1$, multiplying over all cycles yields $\per(C) = \per(I_m + R) \le \per(I_m + R^*) \le \prod_{a=1}^m \sqrt{1 + r_a^2}$, proving~\eqref{eq:ar-ub}.
+\end{proof}
+
+\noindent\emph{(Note on Lean~4.27.0 interface:)} While Proposition~\ref{prop:elem-perm-ub} gives a completely self-contained proof of~\eqref{eq:ar-ub} (matching the $\theta_a = 1$ specialization of the Anari--Rezaei entropy bound~\cite{AR25}, Zhang~\cite[Lemma~4.1, Eq.~(4.8), Lemma~B.4]{Zha26}), Module~4 of our archived Lean~4.27.0 formalization (\idcode{StrongModulusMarcus.lean}) retains the original typed \leancode{AnariRezaeiEntropyBound} \code{Prop} interface asserting~\eqref{eq:ar-ub}; see Section~\ref{sec:lean}.
+
+Comparing~\eqref{eq:block-gauss-lb} and~\eqref{eq:ar-ub}, the strict inequality $\log\per(C) < \log\per(A)$ follows immediately once we certify the single-variable scalar gap inequality
+\begin{equation}\label{eq:scalar-gap}
+  k\,h\bigl(u(r) + \gamma_k^*\,r\,u(r);\; u(r)\bigr) \;>\; \frac{1}{2}\log(1 + r^2)
+  \qquad \text{for all } r > 0 \text{ and all } k \ge 3.
+\end{equation}
+
+\subsection{Exact Rational and Bernstein Certification of the Scalar Gap\texorpdfstring{~\eqref{eq:scalar-gap}}{}}
+
+We certify~\eqref{eq:scalar-gap} completely analytically without floating-point arithmetic, splitting into four regimes ($k = 3$, $k = 4$, $k = 5$, and $k \ge 6$).
+
+\begin{proposition}[Reduction of $k \ge 6$ to $k = 6$ at $c = 1/\sqrt{2}$]\label{prop:kge6}
+If
+\begin{equation}\label{eq:k6-base}
+  6\,h\!\left(u(r) + \frac{1}{\sqrt{2}}\,r\,u(r);\; u(r)\right) \;>\; \frac{1}{2}\log(1 + r^2) \qquad \text{for all } r > 0,
+\end{equation}
+then~\eqref{eq:scalar-gap} holds for every $k \ge 6$ and every $r > 0$.
+\end{proposition}
+
+\begin{proof}
+For every $k \ge 6$, we have $\gamma_k^* = \gamma_k = \sqrt{\frac{k}{2(k-1)}} > \frac{1}{\sqrt{2}}$, so monotonicity (Theorem~\ref{thm:pillar1}) yields $h(u + \gamma_k r u; u) > h(u + \frac{1}{\sqrt{2}} r u; u)$. Moreover, \eqref{eq:k6-base} implies $h(u + \frac{1}{\sqrt{2}} r u; u) > \frac{1}{12}\log(1+r^2) > 0$ strictly (load-bearing since $h(x; u)$ can be negative when $x$ is close to $u$). Multiplying by $k \ge 6$ gives $k\,h(u + \gamma_k r u; u) \ge k\,h(u + \frac{1}{\sqrt{2}} r u; u) \ge 6\,h(u + \frac{1}{\sqrt{2}} r u; u) > \frac{1}{2}\log(1 + r^2)$.
+\end{proof}
+
+Applying Corollary~\ref{cor:pillar1}(ii) at $c = \gamma_k^*$ (for $k=3,4,5$) and $c = 1/\sqrt{2}$ (for $k=6$) reduces~\eqref{eq:scalar-gap} and~\eqref{eq:k6-base} to certifying, for each pair $(k, \alpha_k)$ with $\alpha_k \ge k\log(1/c)$,
+\begin{equation}\label{eq:tangent-gap}
+  \frac{k}{2}\,g(r) - \alpha_k\,r\,u(r)\,h'\bigl(x(r);\, u(r)\bigr) \;>\; \frac{1}{2}\log(1 + r^2)
+  \qquad (r > 0).
+\end{equation}
+Using Zhang's rational logarithmic series bounds~\cite[Eq.~(B.7)]{Zha26}---namely, for every $z > 1$ with $w = (z-1)/(z+1) \in (0, 1)$ and every integer $N \ge 0$,
+\begin{equation}\label{eq:B7}
+  2\sum_{n=0}^N \frac{w^{2n+1}}{2n+1} \;<\; \log z \;\le\; 2\sum_{n=0}^N \frac{w^{2n+1}}{2n+1} + \frac{2 w^{2N+3}}{(2N+3)(1 - w^2)},
+\end{equation}
+proved unconditionally from calculus in \idcode{log_gt_series} and \idcode{log_le_series_add_rem}---we certify the exact rational slope parameters:
+\begin{align*}
+  k = 3 &: \quad 3\log(1/\gamma_3^*) = \log(4/3) < \frac{29}{100} =: \alpha_3, \\
+  k = 4 &: \quad 4\log(1/\gamma_4) = 2\log(3/2) < \frac{5}{6} =: \alpha_4, \\
+  k = 5 &: \quad 5\log(1/\gamma_5) = \frac{5}{2}\log(8/5) < \frac{6}{5} =: \alpha_5, \\
+  k = 6 &: \quad 6\log(\sqrt{2}) = 3\log 2 < \frac{21}{10} =: \alpha_6.
+\end{align*}
+Every remaining transcendental constant needed below---$20$ rational logarithmic inequalities in total, including $\log(3/2) < \frac{811}{2000}$, $\log 2 < \frac{1733}{2500}$, $\log(41/20) < \frac{7179}{10000}$, $\log(841/400) < \frac{7432}{10000}$, $\log(11/3) < \frac{33}{28} + \frac{29}{240}$, $\log(26763/10000) < \frac{98445}{100000}$, and the chord/tangent constants for $k=3$---is likewise certified purely in $\Q$ via~\eqref{eq:B7}.
+
+\medskip
+\noindent\emph{Step A: Elementary rational upper bounds on $r u h'(x; u)$.}
+Writing $r = r(x) = \frac{x^2}{1+x}$, $u = u(r) = \frac{x(1+x)}{x^2+x+1}$, and $w_x = \frac{x}{2+x}$, Eq.~\eqref{eq:B7} with $N=1$ gives $\log(1+x) > 2w_x + \frac{2}{3}w_x^3$ for all $x > 0$, while $e^{-\beta(x)} > 0$ and the cubic Taylor bound $e^{-\beta(x)} > 1 - \beta(x) + \frac{1}{2}\beta(x)^2 - \frac{1}{6}\beta(x)^3$ hold for all $x > 0$. Substituting into $h'(x; u) = \frac{x}{1+x} - \frac{x^2}{(1+x)^2} e^{-\beta(x)} + \frac{u}{x^2}(\frac{x}{1+x} - \log(1+x))$ yields the two explicit rational upper bounds $R_0(x) > r u h'(x; u)$ and $R_3(x) > r u h'(x; u)$:
+\begin{align*}
+  R_0(x) &= \frac{x^4\bigl(3x^5 + 21x^4 + 52x^3 + 59x^2 + 34x + 12\bigr)}{3(1+x)(2+x)^3(x^2+x+1)^2}, \\
+  R_3(x) &= \frac{x^2\bigl(6x^{10} + 56x^9 + 234x^8 + 567x^7 + 874x^6 + 889x^5 + 586x^4 + 213x^3 + 14x^2 - 4x + 8\bigr)}{6(1+x)^5(2+x)^3(x^2+x+1)^2}.
+\end{align*}
+
+\medskip
+\noindent\emph{Step B: Unconditional Appendix~C bounds and $g(21/20) > 591/2000$.}
+In \idcode{BernsteinCertificates.lean}, we give completely self-contained proofs of Zhang's Appendix~C inequalities~\cite[Eqs.~(C.2), (C.3), (C.4), (C.16)]{Zha26} for $g(r)$:
+\begin{align}
+  g(r) &\;>\; \frac{9}{10}\left(\frac{r}{1+r}\right)^2 && (0 < r \le 1/2), \label{eq:C2} \\
+  g'(r) &\;<\; \frac{7}{20} && (1/2 \le r \le 21/20), \label{eq:C3} \\
+  g'(r) &\;>\; \frac{14}{9(1+r)} - \frac{647}{360(1+r)^2} && (r \ge 1/2), \label{eq:C4} \\
+  g(r) &\;>\; \frac{7}{20}\,r - \frac{51}{700} && (1/2 \le r \le 21/20), \label{eq:C16}
+\end{align}
+as well as the exact rational arithmetic of Zhang's Eq.~(C.12)~\cite{Zha26}:
+\[
+  2\left(\frac{5}{3}\!\left(1 - \frac{79852}{100000}\right) + \frac{112735}{100000} - \frac{100}{123} - \frac{21}{41}\cdot\frac{98083}{100000}\right)
+  = \frac{454379}{1537500} \;>\; \frac{591}{2000}.
+\]
+To avoid any dependence on Euler's constant $\gamma$ or external DLMF tables for the exponential integral $E_1(9/40)$ in proving $g(21/20) > 591/2000$, we prove $g(21/20) > 591/2000$ \emph{directly and unconditionally} by exact rational convexity/concavity quadrature:
+
+\begin{lemma}[Unconditional $30$-Interval Rational Proof of $g(21/20) > 591/2000$]\label{lem:glam}
+We have $g(21/20) > 591/2000 = 0.2955$.
+\end{lemma}
+
+\begin{proof}
+Set $x_0 := \frac{16763}{10000}$; since $r(x_0) = \frac{16763^2}{10000 \cdot 26763} < \frac{21}{20}$, we have $x_0 < x(21/20)$. For $Q(x) := \Phi(x) - \frac{20}{41} D(x)$, one has $g(21/20) = 2 Q(x(21/20))$ and $Q'(x) = \frac{x}{1+x}\bigl(\frac{21}{41} - (1+\beta)e^{-\beta}\frac{r(x)}{1+r(x)}\bigr) > 0$ on $(0, x(21/20)]$ (using $(1+\beta)e^{-\beta} < 1$ and $\frac{r}{1+r} \le \frac{21}{41}$). Hence $g(21/20) > 2 Q(x_0) = 2\bigl(\frac{21}{41}(x_0 - \log(1+x_0)) - \int_0^{x_0} \phi(t)\,dt\bigr)$.
+
+Differentiating $\phi(t) = \frac{t^2}{(1+t)^2} e^{-\beta(t)}$ twice yields
+\[
+  \phi''(t) = \phi(t)\,\frac{-4t^5 - 12t^4 - 4t^3 + 10t^2 + 6t + 1}{t^4(1+t)^4}.
+\]
+The numerator polynomial is strictly positive on $(0, 93/100]$ (certified by an exact degree-$5$ Bernstein identity with all-positive coefficients) and strictly negative on $[94/100, \infty)$ (by shifted Taylor expansion at $94/100$), while $\phi'(t) > 0$ for all $t > 0$. Hence $\phi$ is convex on $[0, 93/100]$ (so the trapezoidal rule upper-bounds its integral), increasing on $[93/100, 94/100]$ (right-endpoint upper bound), and concave on $[94/100, x_0]$ (so the midpoint rule upper-bounds its integral). Bounding $\phi(q) \le \frac{q^2}{(1+q)^2} / \sum_{j=0}^7 \frac{\beta(q)^j}{j!}$ at each rational knot across $21$ trapezoidal intervals on $[0, 93/100]$ (knots $0$ and $(13 + 4j)/100$, $0 \le j \le 20$), $1$ interval $[93/100, 94/100]$, and $8$ uniform midpoint intervals on $[94/100, x_0]$ (total $30$ subintervals), combined with $\log(26763/10000) < \frac{98445}{100000}$ via~\eqref{eq:B7}, yields $2 Q(x_0) > \frac{591}{2000}$ in pure $\Q$ arithmetic (certified in Lean as \idcode{g_fn_lambda_gt}; using $10$ Taylor terms in \idcode{anc/verify_diagonal_marcus.py} gives the rational lower bound $0.2956278271 > 0.2955$).
+\end{proof}
+
+Integrating~\eqref{eq:C4} from $21/20$ using Lemma~\ref{lem:glam} yields, for all $r \ge 21/20$,
+\begin{equation}\label{eq:C4-int}
+  g(r) \;>\; g_{\mathrm{C4}}(r) := \frac{591}{2000} + \frac{14}{9}\log\!\left(\frac{1+r}{41/20}\right) + \frac{647}{360}\left(\frac{1}{1+r} - \frac{20}{41}\right).
+\end{equation}
+Combining~\eqref{eq:C3} with Lemma~\ref{lem:glam} via the Mean Value Theorem similarly gives~\eqref{eq:C16} on $[1/2, 21/20]$.
+
+\medskip
+\noindent\emph{Step C: All $23$ integer Bernstein/shifted-ray certificates and all $4$ rational endpoints.}
+Because $r(x) = x^2/(1+x)$ maps $x = 1 \mapsto r = 1/2$, $x = 5/3 \mapsto r = 25/24 < 21/20$, and $x = 42/25 \mapsto r = 1764/1675 > 21/20$, we have the strict rational overlap
+\[
+  \frac{5}{3} \;<\; x\!\left(\frac{21}{20}\right) \;<\; \frac{42}{25}.
+\]
+We cover $x \in (0, \infty)$ (equivalently $r \in (0, \infty)$) by three overlapping pieces for each of the four regimes $(k, \alpha_k) \in \{(3, 29/100), (4, 5/6), (5, 6/5), (6, 21/10)\}$:
+\begin{enumerate}[label=\arabic*.,leftmargin=1.8em]
+  \item \emph{Piece 1 ($x \in (0, 1]$, i.e., $r \in (0, 1/2]$):} Use~\eqref{eq:C2} for $g(r)$, $\frac{1}{2}\log(1+r^2) < \frac{1}{2}(r^2 - \frac{1}{2}r^4 + \frac{1}{3}r^6)$, and $R_0(x)$ on $(0, 1/2]$ (substituting $x = \frac{1}{2(1+t)}$, $t \ge 0$) or $R_3(x)$ on $[1/2, 1]$ (M\"obius Bernstein map $x = \frac{1/2 + t}{1+t}$, $t \ge 0$). All $4 + 4 = 8$ rational functions have strictly positive numerators and denominators with all-nonnegative integer coefficients in $t$ (and positive constant/leading coefficients).
+  \item \emph{Piece 2 ($x \in [1, x(21/20)] \subset [1, 42/25]$, i.e., $r \in [1/2, 21/20]$):} Use~\eqref{eq:C16} for $g(r)$, $R_3(x)$ for $r u h'(x; u)$, and the tangent upper bounds $\log(1+r^2) \le \log(3/2) + \frac{2}{3}(r^2 - 1/2)$ (with $\log(3/2) < \frac{811}{2000}$) on $[1, 4/3]$ and $\log(1+r^2) \le \log 2 + \frac{1}{2}(r^2 - 1)$ (with $\log 2 < \frac{1733}{2500}$) on $[4/3, 42/25]$. All $4 + 4 = 8$ rational functions are certified strictly positive via M\"obius Bernstein maps $x = \frac{a + b t}{1+t}$.
+  \item \emph{Piece 3 ($x \ge x(21/20)$, i.e., $r \ge 21/20$):} Define the surrogate gap $F_3(k, \alpha; x) := \frac{k}{2} g_{\mathrm{C4}}(r(x)) - \alpha R_3(x) - \frac{1}{2}\log(1 + r(x)^2)$, so $F_3(k, \alpha; x) > 0$ implies~\eqref{eq:tangent-gap}. Its derivative $\frac{d}{dx} F_3(k, \alpha; x)$ is purely rational in $x$; shifting $x = x_{\mathrm{ray}} + t$ ($t \ge 0$) produces $4$ all-positive polynomial rays: on $[5/3, \infty)$ for $k = 4, 5, 6$, and on $[5/2, \infty)$ for $k = 3$.
+  \begin{itemize}[leftmargin=1.5em]
+    \item For $k = 4, 5, 6$, since $x(21/20) > 5/3$, positivity on $[x(21/20), \infty)$ reduces to the single endpoint $F_3(k, \alpha_k; x(21/20)) > 0$. Because $R_3'(x) > 0$ on $[5/3, 42/25]$ (certified by Bernstein), $R_3(x(21/20)) < R_3(42/25) < \frac{1817}{10000}$ (\idcode{ruhpTay_at_lambda_lt}), and with $\log(1 + (21/20)^2) = \log(841/400) < \frac{7432}{10000}$ we obtain exact rational lower bounds $F_3(k, \alpha_k; x(21/20)) > \frac{k}{2}\cdot\frac{591}{2000} - \alpha_k \cdot \frac{1817}{10000} - \frac{1}{2}\cdot\frac{7432}{10000}$, namely $\frac{4079}{60000}$ ($k=4$), $\frac{14911}{100000}$ ($k=5$), and $\frac{13333}{100000}$ ($k=6$) in \idcode{BernsteinCertificates.lean} (and slightly tighter rational bounds using exact $R_3(42/25)$ in \idcode{anc/verify_diagonal_marcus.py}; see Table~\ref{tab:bernstein}).
+    \item For $k = 3$, the remaining compact bridge $[x(21/20), 5/2] \subset [5/3, 5/2]$ is split into $3$ subintervals $[5/3, 2]$, $[2, 9/4]$, $[9/4, 5/2]$; replacing $\log(1+r)$ by its concave secant chord and $\log(1+r^2)$ by its midpoint tangent using the $7$ exact Eq.~\eqref{eq:B7} bounds $\log(\frac{49}{24}) > \frac{7137}{10000}$, $\log(\frac{7}{3}) > \frac{1059}{1250}$, $\log(\frac{133}{52}) > \frac{9391}{10000}$, $\log(\frac{39}{14}) > \frac{2049}{2000}$, $\log(\frac{2801}{1152}) < \frac{1777}{2000}$, $\log(\frac{150985}{48672}) < \frac{11321}{10000}$, and $\log(\frac{1008981}{264992}) < \frac{1337}{1000}$ yields $3$ all-positive degree-$14$ Bernstein certificates, and the ray basepoint $x = 5/2$ ($r = 25/14$) is certified purely in $\Q$ via $R_3(5/2) < \frac{2978}{10000}$ (\idcode{ruhpTay_at_five_halves_lt}), $\log(39/14) > \frac{2049}{2000}$, $\log(41/20) < \frac{7179}{10000}$, and $\log(821/196) < \frac{1433}{1000}$, giving $F_3(3, \frac{29}{100}; \frac{5}{2}) > \frac{10172509}{1199250000} > 0.008482$ in Lean (and $> 0.008945$ with tighter Eq.~\eqref{eq:B7} series in Python).
+  \end{itemize}
+\end{enumerate}
+
+Table~\ref{tab:bernstein} summarizes all $4$ regimes, all $23$ rational polynomial certificates ($8$ Piece~1A/1B numerators of degree~$19$ over denominator degree~$13$, $8$ Piece~2A/2B and $3$ $k=3$ bridge numerators of degree~$14$ over degree~$12$, and $4$ Piece~3 ray numerators of degree~$19$ over degree~$20$), and all $4$ certified rational endpoints. Because the explicit integer coefficients of all $23$ degree-$14$/$19$ polynomials are uniquely determined by the rational formulas of $R_0, R_3$, the stated interval maps, and the rational log bounds above, we omit their multi-digit integer arrays from the printed text; every expanded polynomial identity is kernel-verified in \idcode{BernsteinCertificates.lean} (\leancode{poly1A\_k3}--\leancode{poly3\_mid3}) and independently reconstructed and checked over $\Q$ in \idcode{anc/verify_diagonal_marcus.py}.
+
+\begin{table}[t]
+\centering
+\caption{Summary of the $23$ exact Bernstein/shifted-ray polynomial certificates (degrees num/den: $19/13$ on Piece~1, $14/12$ on Piece~2 and $k=3$ bridges, $19/20$ on Piece~3 rays) and $4$ exact rational endpoints certifying~\eqref{eq:scalar-gap} across all $k \ge 3$ and all $r > 0$.}
+\label{tab:bernstein}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Regime & $\alpha_k$ & Intervals covering $x \in (0, \infty)$ & Certs & Endpoint LB (Lean / Py / $100$-dig) \\
+\midrule
+$k = 3$ & $29/100$ & $(0,\frac{1}{2}], [\frac{1}{2},1], [1,\frac{4}{3}], [\frac{4}{3},\frac{42}{25}], [\frac{5}{3},2], [2,\frac{9}{4}], [\frac{9}{4},\frac{5}{2}], [\frac{5}{2},\infty)$ & $8$ & $x=\frac{5}{2}$: $0.008482$ / $0.008945$ ($0.008945$) \\
+$k = 4$ & $5/6$    & $(0,\frac{1}{2}], [\frac{1}{2},1], [1,\frac{4}{3}], [\frac{4}{3},\frac{42}{25}], [\frac{5}{3},\infty)$ & $5$ & $r=\frac{21}{20}$: $0.067983$ / $0.068021$ ($0.068494$) \\
+$k = 5$ & $6/5$    & $(0,\frac{1}{2}], [\frac{1}{2},1], [1,\frac{4}{3}], [\frac{4}{3},\frac{42}{25}], [\frac{5}{3},\infty)$ & $5$ & $r=\frac{21}{20}$: $0.149110$ / $0.149148$ ($0.149829$) \\
+$k \ge 6$ & $21/10$ & $(0,\frac{1}{2}], [\frac{1}{2},1], [1,\frac{4}{3}], [\frac{4}{3},\frac{42}{25}], [\frac{5}{3},\infty)$ & $5$ & $r=\frac{21}{20}$: $0.133330$ / $0.133369$ ($0.134561$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Completion of Theorem~\ref{thm:B} and Full Equality Clause}
+
+\begin{proof}[Proof of Theorem~\ref{thm:B}]
+Combining~\eqref{eq:block-gauss-lb},~\eqref{eq:ar-ub}, and the certified scalar gap~\eqref{eq:scalar-gap} (via Proposition~\ref{prop:kge6} for $k \ge 6$) proves $\log\per(C) < \log\per(A)$ whenever $C$ has no isolated blocks. Together with the isolated-block induction and Lemma~\ref{lem:G-psd}, this proves~\eqref{eq:thmB} for all $m \ge 1, k \ge 3$ and all $A \in \Pp_{mk}$ with diagonal $A_{aa}$.
+
+For the equality clause, assume every $A_{aa} \succ 0$. If $A = \bigoplus_{a=1}^m A_{aa}$, then since every $A_{aa}$ is diagonal, $A$ itself is diagonal and $\per(A) = \prod_{a,\ell} (A_{aa})_{\ell\ell} = \prod_a \per(A_{aa}) = \per(G)$. Conversely, suppose $\per(A) = \per(G)$. Normalizing by $D^{-1/2} A D^{-1/2}$ yields block-normalized $A'$ ($A'_{aa} = I_k$) satisfying $\per(A') = \per(G')$, whence~\eqref{eq:thmB} forces $\per(A') = \per(C') = \per(G')$. Our strict induction conclusion forces $C' = I_m$ (otherwise $\per(C') < \per(A')$), so $\per(A') = \per(G') = 1$. If any off-diagonal entry $A'_{(a,u),(b,v)} \neq 0$ ($a \neq b$), applying Lieb's permanental inequality~\cite{Lieb66} to the $2$-element subset $S = \{(a,u), (b,v)\}$ and then iteratively to the remaining unit-diagonal $(mk-2) \times (mk-2)$ principal submatrix yields
+\begin{equation}\label{eq:lieb-2x2}
+  \per(A') \;\ge\; \per(A'[S,S])\,\per(A'[S^c,S^c]) \;\ge\; \bigl(1 + |A'_{(a,u),(b,v)}|^2\bigr) \cdot 1 \;>\; 1,
+\end{equation}
+contradicting $\per(A') = 1$. Thus $A'_{ab} = 0$ for all $a \neq b$, so $A = \bigoplus_{a=1}^m A_{aa}$.
+\end{proof}
+
+\section{Proof of Theorem C: All-Rank \texorpdfstring{$k=2$}{k=2} Generalization of Chollet's Conjecture}\label{sec:thmC}
+
+We now prove Theorem~\ref{thm:C} for $k = 2$, diagonal $A_{aa}$, and $\per(A_{ab}) \in \R_{\ge 0}$ (so $C = G \in \Pp_m$ by Lemma~\ref{lem:G-psd}). As in Section~\ref{sec:thmB}, zero diagonal entries yield $0 = 0$, and positive diagonal congruence normalizes to $A_{aa} = I_2$ for all $a \in \{1, \dots, m\}$. We prove by \emph{strong induction} on $m \ge 1$ that for every block-normalized $A \in \Pp_{2m}$ with $G_{ab} \ge 0$:
+\begin{equation}\label{eq:thmC-IH}
+  \per(G) \;\le\; \per(A), \qquad \text{with strict inequality } \per(G) < \per(A) \text{ whenever } G \neq I_m.
+\end{equation}
+
+\subsection{Base Cases, Isolated Blocks, and the Non-Strict Two-Block Ratio Bound}
+
+For $m = 1$, $A = I_2$ and $G = I_1$, so~\eqref{eq:thmC-IH} holds trivially. Assume $m \ge 2$ and that~\eqref{eq:thmC-IH} holds for all orders $< m$. If $G = I_m$, then $\per(A) \ge 1 = \per(G)$ by Lieb's inequality. Assume $G \neq I_m$. If some block $a_0$ is isolated in $G$ ($G_{a_0 b} = 0$ for all $b \neq a_0$), then $G[-a_0] \neq I_{m-1}$, and the induction hypothesis at order $m - 1$ plus Lieb's inequality give $\per(G) = \per(G[-a_0]) < \per(A[-a_0]) \le \per(A)$.
+
+Suppose now that $G$ has no isolated blocks ($d_- > 0$), and assume for contradiction that
+\begin{equation}\label{eq:thmC-contra}
+  \per(A) \;\le\; \per(G).
+\end{equation}
+Refuting the \emph{non-strict} inequality~\eqref{eq:thmC-contra} simultaneously proves both $\per(G) \le \per(A)$ and the strict inequality $\per(G) < \per(A)$ required for the equality clause.
+
+Set $C := G \in \Pp_m$ ($c_{aa} = 1$, $0 \le c_{ab} \le 1$, since $C \in \Pp_m$). Fix any distinct blocks $a \neq b$ and let $S = \{(a,1), (a,2), (b,1), (b,2)\}$. Applying Lieb's inequality~\cite{Lieb66} to $S$, Theorem~\ref{thm:pillar2}(iii) (Eq.~\eqref{eq:p2-k2-2blk}) to $A[S,S] = \left(\begin{smallmatrix} I_2 & A_{ab} \\ A_{ab}^* & I_2 \end{smallmatrix}\right)$, and the induction hypothesis~\eqref{eq:thmC-IH} at order $m - 2$ (noting $m - 2 = 0$ gives $\per = 1$) to $A[S^c, S^c]$ yields
+\[
+  \per(C) \;\ge\; \per(A) \;\ge\; \per(A[S,S])\,\per(A[S^c, S^c])
+  \;\ge\; (1 + c_{ab})^2\,\per\bigl(C[-\{a,b\}]\bigr).
+\]
+Defining the two-block deletion ratio $\delta_{ab} := \per(C[-\{a,b\}]) / \per(C)$, we obtain the \emph{non-strict} ratio bound
+\begin{equation}\label{eq:nonstrict-delta}
+  \delta_{ab} \;\le\; \frac{1}{(1 + c_{ab})^2} \qquad (a \neq b).
+\end{equation}
+
+\begin{remark}[Why the non-strict boundary adaptation is essential]\label{rem:critic-fix}
+In Zhang's proof of Chollet's conjecture~\cite[Eq.~(2.5)]{Zha26}, one refutes only a minimal \emph{strict} counterexample ($\per(A) < \per(C)$), which produces strict $\delta_{ab} < (1 + c_{ab})^{-2}$. In an equality case $\per(A) = \per(G)$ for $k = 2$, off-diagonal blocks of the form $A_{ab} = c\,I_2$ satisfy~\eqref{eq:p2-k2-2blk} with \emph{exact equality}: $\per\left(\begin{smallmatrix}I_2 & cI_2 \\ cI_2 & I_2\end{smallmatrix}\right) = (1 + c^2)^2 = (1 + c_{ab})^2$. Thus~\eqref{eq:nonstrict-delta} can genuinely hold with equality, so Zhang's Lemmas~2.2 and~1.3 cannot be cited verbatim for the equality clause without proving that non-strict~\eqref{eq:nonstrict-delta} propagates cleanly without breaking any strict step.
+\end{remark}
+
+\subsection{Non-Strict Propagation of Zhang Lemmas 2.2 and 1.3 (Boundary Closure)}
+
+Let $p_{ab} = \Pr(\sigma(a) = b)$ be the permutation marginals of $C$ and $m_a = 1 - p_{aa} \in (0, 1)$ (strictly inside $(0, 1)$ since $d_- > 0$ and $c_{aa} = 1$). Because $C \in \Pp_m$ is a nonnegative correlation matrix, Zhang's Gaussian--Fock Wick marginal bound~\cite[Lemma~2.1 and Eqs.~(2.9)--(2.10)]{Zha26} holds unchanged:
+\begin{equation}\label{eq:wick}
+  p_{ab}^2 \;\le\; c_{ab}^2\,m_a\,\delta_{ab}
+  \qquad\text{and}\qquad
+  \delta_{ab} \;\le\; \min(1 - m_a,\, 1 - m_b)
+  \qquad (a \neq b).
+\end{equation}
+
+\begin{lemma}[Non-Strict Propagation of Zhang Lemma~2.2 and Lemma~1.3]\label{lem:critic-fix}
+Let $C \in \Pp_m$ be a symmetric nonnegative correlation matrix ($c_{aa} = 1$, $0 \le c_{ab} \le 1$) with $d_- > 0$, balance parameters $r_1, \dots, r_m > 0$ solving~\eqref{eq:balance}, and two-block deletion ratios satisfying the non-strict bound~\eqref{eq:nonstrict-delta} for all $a \neq b$. Set $\lambda := 21/20$. Then:
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item For all $a \neq b$,
+  \begin{align}
+    p_{ab}^2 &\;\le\; c_{ab}^2 \min\bigl(m_a(1 - m_b),\; m_b(1 - m_a)\bigr), \label{eq:z22} \\
+    p_{ab} &\;\le\; \frac{c_{ab}\sqrt{m_a}}{1 + c_{ab}}, \label{eq:z23} \\
+    m_a + m_b - 2p_{ab} &\;\ge\; \frac{2 c_{ab}}{(1 + c_{ab})^2}. \label{eq:z24}
+  \end{align}
+  \item For every $a \in \{1, \dots, m\}$ with $r_a \le 2$, we have $m_a \le \frac{r_a^2}{1 + r_a^2}$.
+  \item For all $a \neq b$,
+  \begin{equation}\label{eq:z114}
+    p_{ab} \;\le\; \sqrt{m_a}\,\min\!\left(\frac{1}{2},\; \frac{r_a}{r_a + \lambda}\right).
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(i), Eq.~\eqref{eq:z22} follows immediately from~\eqref{eq:wick} by symmetry of $p_{ab}$ and $c_{ab}$; Eq.~\eqref{eq:z23} follows by inserting~\eqref{eq:nonstrict-delta} into $p_{ab}^2 \le c_{ab}^2 m_a \delta_{ab}$ and taking square roots. For~\eqref{eq:z24}, observe that the complement of the two disjoint permutation events $\{\sigma(a)=a, \sigma(b)=b\}$ (probability $\delta_{ab}$) and $\{\sigma(a)=b, \sigma(b)=a\}$ (probability $c_{ab}^2 \delta_{ab}$) is the union $\{\sigma(a) \notin \{a,b\}\} \cup \{\sigma(b) \notin \{a,b\}\}$, so the union bound gives
+\[
+  1 - (1 + c_{ab}^2)\delta_{ab}
+  \;\le\; \Pr\bigl(\sigma(a) \notin \{a,b\}\bigr) + \Pr\bigl(\sigma(b) \notin \{a,b\}\bigr)
+  \;=\; (m_a - p_{ab}) + (m_b - p_{ba})
+  \;=\; m_a + m_b - 2p_{ab}.
+\]
+Substituting the non-strict bound~\eqref{eq:nonstrict-delta} yields $m_a + m_b - 2p_{ab} \ge 1 - \frac{1 + c_{ab}^2}{(1 + c_{ab})^2} = \frac{2 c_{ab}}{(1 + c_{ab})^2}$, which is~\eqref{eq:z24}.
+
+Part~(ii) uses only~\eqref{eq:z22},~\eqref{eq:balance}, and the monotonicity of $r \mapsto r/(u(r)\sqrt{1+r^2})$ on $(0, 2]$ (\cite[Lemma~A.1]{Zha26}, proved directly in \idcode{zhang_lemmaA1_mono} and \idcode{zhang_lemma13_step2}) exactly as in~\cite[Lemma~1.3, Step~2]{Zha26}.
+
+For~(iii) (formalized directly in \idcode{critic_lemma13_step3_nonstrict}), fix $i \neq j$ and set $w := p_{ij}/\sqrt{m_i} \ge 0$. From~\eqref{eq:z23} and $c_{ij} \in [0, 1]$, we have the non-strict bound $w \le \frac{c_{ij}}{1 + c_{ij}} \le \frac{1}{2}$. It remains to prove $w \le \frac{r_i}{r_i + \lambda}$. Suppose for contradiction that
+\[
+  w \;>\; \frac{r_i}{r_i + \lambda}.
+\]
+Then $\frac{r_i}{r_i + \lambda} < w \le \frac{c_{ij}}{1 + c_{ij}} \le \frac{1}{2}$, which still forces \emph{strict} inequalities $r_i < \lambda = 21/20 < 2$, $c_{ij} > r_i/\lambda$, and $w > 0$. By~(ii), $m_i \le \frac{r_i^2}{1 + r_i^2}$, so by Cauchy--Schwarz $(29)^2(1 + r_i^2) - (20(r_i + 21/20))^2 = (21 r_i - 20)^2 \ge 0$,
+\[
+  \frac{w}{\sqrt{m_i}} \;>\; \frac{\sqrt{1 + r_i^2}}{r_i + \lambda} \;\ge\; \frac{20}{29} \;>\; \frac{2}{3},
+\]
+whence $0 \le \sqrt{m_i} - w < \frac{w}{2}$ (noting $p_{ij} \le m_i \implies w \le \sqrt{m_i}$). Next, put $t := \frac{c_{ij}}{1 + c_{ij}} \in [w, 1/2]$; since $t(1-t) - w(1-w) = (t-w)(1-t-w) \ge 0$, we have $\frac{2 c_{ij}}{(1 + c_{ij})^2} = 2t(1-t) \ge 2w(1-w)$. Combining this with~\eqref{eq:z24} and $p_{ij} = w\sqrt{m_i}$ yields
+\begin{align}
+  m_j
+  &\;\ge\; \frac{2 c_{ij}}{(1 + c_{ij})^2} + 2w\sqrt{m_i} - m_i
+  \;\ge\; 2w(1-w) + 2w\sqrt{m_i} - m_i \nonumber \\
+  &\;=\; 2w - w^2 - (\sqrt{m_i} - w)^2
+  \;>\; 2w - \frac{5}{4}\,w^2
+  \;\ge\; \frac{11}{8}\,w \;>\; \frac{4}{3}\,w, \label{eq:11-16}
+\end{align}
+where the inequality $2w - \frac{5}{4}w^2 - \frac{4}{3}w = w\bigl(\frac{2}{3} - \frac{5}{4}w\bigr) > 0$ holds \emph{strictly even at the boundary $w = 1/2$}, since $\frac{11}{16} > \frac{2}{3}$!
+
+On the other hand, from the balance equation~\eqref{eq:balance}, $c_{ij} u(r_j) \le r_i u(r_i)$, so $c_{ij} > r_i/\lambda$ and~\cite[Eq.~(A.1)]{Zha26} (proved directly in \idcode{zhang_lemmaA1_bounds}) give $u(r_j) < \lambda u(r_i) < u(4r_i/3)$. Monotonicity of $u$ yields $r_j < 4r_i/3 < 7/5 < 2$, so~(ii) and~\cite[Eq.~(A.1)]{Zha26} give
+\[
+  m_j \;\le\; \frac{r_j^2}{1 + r_j^2} \;<\; \frac{16 r_i^2}{9 + 16 r_i^2} \;<\; \frac{4}{3}\frac{r_i}{r_i + \lambda} \;<\; \frac{4}{3}\,w,
+\]
+contradicting~\eqref{eq:11-16}. Thus $w \le \frac{r_i}{r_i + \lambda}$, establishing~\eqref{eq:z114}.
+\end{proof}
+
+\subsection{Completion of Theorem~\ref{thm:C} and Full Equality Clause}
+
+\begin{proof}[Proof of Theorem~\ref{thm:C}]
+By Lemma~\ref{lem:critic-fix}(ii)--(iii), the nonnegative correlation matrix $C = G$ satisfies all hypotheses of Zhang~\cite[Lemma~1.5 and Lemma~B.1]{Zha26}---crucially, Zhang's proof of Lemma~1.5 requires only the \emph{non-strict} marginal inequality~\eqref{eq:z114} (which gives $p_{ab} \le m_a \theta_a$), yet Lemma~B.1 returns the \emph{strict} entropy upper bound
+\[
+  \log\per(G) \;<\; \sum_{a=1}^m g(r_a).
+\]
+On the other hand, applying~\eqref{eq:block-gauss-lb} at $k = 2$ (where $\gamma_2^* = 1$ and $2h(u_a + r_a u_a; u_a) = g(r_a)$ by~\eqref{eq:2h-eq-g}) gives
+\[
+  \sum_{a=1}^m g(r_a) \;=\; \sum_{a=1}^m 2\,h\bigl(x(r_a);\, u(r_a)\bigr) \;\le\; \log\per(A).
+\]
+Combining the two displays yields $\log\per(G) < \log\per(A)$, hence $\per(G) < \per(A)$, contradicting~\eqref{eq:thmC-contra}. This completes the strong induction~\eqref{eq:thmC-IH}.
+
+Finally, for the equality clause with $A_{aa} \succ 0$, block-diagonality clearly gives $\per(A) = \per(G)$. Conversely, if $\per(A) = \per(G)$, then after normalizing to $A'_{aa} = I_2$,~\eqref{eq:thmC-IH} forces $G' = I_m$ and $\per(A') = 1$; applying the $2 \times 2$ Lieb bound~\eqref{eq:lieb-2x2} then forces every off-diagonal entry of $A'$ to vanish, so $A = \bigoplus_{a=1}^m A_{aa}$.
+\end{proof}
+
+\section{Lean 4.27 Formalization and Ancillary Verification Audit}\label{sec:lean}
+
+The complete proof architecture of Theorems~\ref{thm:B} and~\ref{thm:C} has been formalized in Lean~4.27.0 (target \leancode{x86\_64-\allowbreak w64-\allowbreak windows-\allowbreak gnu}, release commit \leancode{db93fe16}, Mathlib~v4.27.0) across five modules totaling $7{,}910$ lines, $60$ definitions, $54$ exported theorems, and $205$ lemmas ($169$ public, $36$ private), compiled with strict warnings enabled (\leancode{--strict-warnings}), \emph{zero} \code{set\_option} resource overrides ($0$ \code{maxHeartbeats} and $0$ \code{maxRecDepth} overrides across all five modules), and audited fail-closed via \leancode{VerifyAxioms.lean} (Table~\ref{tab:lean}).
+
+\begin{table}[t]
+\centering
+\caption{Module-by-module audit of the Lean~4.27.0 formalization (\code{MarcusDiagonal} namespace). All five modules compile with $0$ errors, $0$ warnings, $0$ \code{maxHeartbeats}/\allowbreak\code{maxRecDepth} overrides, and $0$ static scan issues (\code{sorry}, \code{admit}, \code{native\_decide}, \code{axiom}, \code{unsafe}, \code{implemented\_by}, \code{extern}).}
+\label{tab:lean}
+\small
+\begin{tabular}{@{}lrrrrl@{}}
+\toprule
+Module file & Lines & Defs & Thms & Lemmas & Hypothesis boundary \\
+\midrule
+\idcode{Pillar1_EntropyLogConvexity.lean}  &   839 & 16 &  7 & 41 / 0  & $100\%$ unconditional \\
+\idcode{Pillar2_ContractionPermanent.lean} & 1,465 & 17 & 15 & 23 / 1  & $100\%$ unconditional \\
+\idcode{BernsteinCertificates.lean}        & 2,752 & 14 & 19 & 54 / 32 & $100\%$ unconditional \\
+\idcode{StrongModulusMarcus.lean}          & 2,769 & 13 & 13 & 51 / 3  & Named \code{Prop} parameters \\
+\idcode{VerifyAxioms.lean}                 &    85 &  0 &  0 &  0 / 0  & $62$ \code{\#print axioms} checks \\
+\midrule
+\textbf{Total (5 modules)}                 & \textbf{7,910} & \textbf{60} & \textbf{54} & \textbf{205} & Strictly standard axioms \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Explicit Hypothesis Boundary, Exact \texorpdfstring{\code{Prop}}{Prop} Interfaces, and Preprint Reconciliation}
+
+Every one of the $62$ audited declarations in \idcode{VerifyAxioms.lean} (all $54$ exported theorems plus $8$ key exported structural lemmas from Module~4) depends strictly on the standard Lean~4/Mathlib axioms \code{[propext, Classical.choice, Quot.sound]}---with zero \code{sorryAx}, zero \idcode{Lean.ofReduceBool}, zero custom \code{axiom} declarations, and zero \code{set\_option} resource overrides. We emphasize the transparent boundary between unconditionally proved results and external analytic inputs from published literature~\cite{Lieb66,AR25} and Zhang's preprint~\cite{Zha26} (\code{arXiv:2612.07595v1}):
+\begingroup
+\emergencystretch=1.5em
+\begin{itemize}[leftmargin=1.8em]
+  \item \emph{Modules~1--3 ($5{,}056$ lines, $100\%$ unconditional):} Every statement in Pillar~1 (\leancode{pillar1\_\allowbreak strictMono}, \leancode{pillar1\_\allowbreak strictConvexOn}, \leancode{pillar1\_\allowbreak jensen\_\allowbreak geomMean}, and \leancode{pillar1\_\allowbreak tangent\_\allowbreak lower\_\allowbreak bound}), Pillar~2 (Bessel bound \leancode{bessel\_\allowbreak perm\_\allowbreak submatrix\_\allowbreak sum\_\allowbreak le\_\allowbreak one}, $2$-row contraction bound \leancode{pillar2\_\allowbreak contraction\_\allowbreak perm\_\allowbreak bound}, $k=3$ bounds \leancode{pillar2\_\allowbreak sharp\_\allowbreak k3\_\allowbreak sq} and \leancode{pillar2\_\allowbreak sharp\_\allowbreak k3\_\allowbreak contraction}, $k=2$ two-block bound \leancode{pillar2\_\allowbreak k2\_\allowbreak two\_\allowbreak block\_\allowbreak perm}, unified bound \leancode{pillar2\_\allowbreak unified\_\allowbreak bound}, and H\"older \leancode{holder\_\allowbreak geomMean\_\allowbreak sum}), and the Bernstein, rational-log, and quadrature certificates (\leancode{log\_\allowbreak gt\_\allowbreak series}, \leancode{log\_\allowbreak le\_\allowbreak series\_\allowbreak add\_\allowbreak rem}, \leancode{zhang\_C2}, \leancode{zhang\_C3}, \leancode{zhang\_C4}, \leancode{zhang\_\allowbreak C12\_\allowbreak exact\_\allowbreak rational}, \leancode{g\_\allowbreak fn\_\allowbreak lambda\_\allowbreak gt}, \leancode{zhang\_C16}, \leancode{zhang\_\allowbreak C4\_\allowbreak integrated}, all $23$ polynomial certificates, all $4$ endpoints, and \leancode{scalar\_\allowbreak gap\_\allowbreak all\_\allowbreak kge3}) is proved directly from Mathlib with \emph{zero} external hypotheses.
+  \item \emph{Module~4 (\leancode{StrongModulusMarcus.lean}, $2{,}769$ lines):} All matrix and PSD structural results (\leancode{exists\_\allowbreak gram\_\allowbreak factor}, \leancode{posSemidef\_\allowbreak perm\_\allowbreak real\_\allowbreak nonneg}, \leancode{blockPermanentMatrix\_\allowbreak posSemidef}, \leancode{modulus\_\allowbreak perm\_\allowbreak ge\_\allowbreak abs\_\allowbreak perm}, \leancode{zero\_\allowbreak diag\_\allowbreak reduction}, \leancode{diag\_\allowbreak normalize\_\allowbreak block\_\allowbreak diag}), balance-parameter iteration (\leancode{exists\_\allowbreak balance\_\allowbreak params}), the union bound (\leancode{perm\_\allowbreak union\_\allowbreak bound}), Zhang Lemma~A.1 (\leancode{zhang\_\allowbreak lemmaA1\_\allowbreak mono}, \leancode{zhang\_\allowbreak lemmaA1\_\allowbreak bounds}), Zhang Lemma~1.3 Step~2 (\leancode{zhang\_\allowbreak lemma13\_\allowbreak step2}), and the non-strict Step~3 boundary fix (\leancode{critic\_\allowbreak lemma13\_\allowbreak step3\_\allowbreak nonstrict}) are proved unconditionally. The five external analytic inputs are passed explicitly as named \code{Prop} interface parameters whose exact definitions in \leancode{StrongModulusMarcus.lean} (lines~727--757 and~1847--1870) are:
+  \begin{enumerate}[label=(\alph*),leftmargin=1.8em]
+    \item \leancode{LiebPermanentInequality} (L727; published~\cite{Lieb66}; Theorems~\ref{thm:B} and~\ref{thm:C}): for all $n \in \N$, every $A \in \Pp_n$, and every subset $S \subseteq \{1, \dots, n\}$, $\operatorname{Re}\per(A[S, S])\cdot \operatorname{Re}\per(A[S^c, S^c]) \le \operatorname{Re}\per(A)$.
+    \item \leancode{GaussianSubharmonicBound} (L740; preprint~\cite[Lemma~3.1, Eqs.~(3.6)--(3.9)]{Zha26}; Theorems~\ref{thm:B} and~\ref{thm:C}): for all $N \in \N$, every $A \in \Pp_N$ with $A_{ii} = 1$ ($1 \le i \le N$) and $\operatorname{Re}\per(A) > 0$, and every positive weight tuple $w \in (0, \infty)^N$, $\sum_{i=1}^N h\bigl(\sum_{j=1}^N |A_{ij}|^2 w_j;\; w_i\bigr) \le \log\operatorname{Re}\per(A)$.
+    \item \leancode{AnariRezaeiEntropyBound} (L751; Theorem~\ref{thm:B} only; proved elementarily in the manuscript by Proposition~\ref{prop:elem-perm-ub}, while Module~4 retains the original typed \code{Prop} interface matching~\cite{AR25,Zha26} with zero PSD assumption): for all $m \in \N$, every symmetric $C \in M_m(\R_{\ge 0})$ with $C_{aa} = 1$ and $\sum_{b \neq a} C_{ab} > 0$, and every $r \in (0, \infty)^m$ solving $r_a u(r_a) = \sum_{b \neq a} C_{ab} u(r_b)$, $\log\per(C) \le \sum_{a=1}^m \frac{1}{2}\log(1 + r_a^2)$.
+    \item \leancode{ZhangWickMarginalBound} (L1847; preprint~\cite[Lemma~2.1, Eqs.~(2.9)--(2.10)]{Zha26}; Theorem~\ref{thm:C} only): for all $m \in \N$, every symmetric $C \in M_{m+2}(\R_{\ge 0})$ with $C \in \Pp_{m+2}$ (over $\C$), $C_{xx} = 1$, $\per(C) > 0$, and all distinct $a \neq b$, letting $\delta := \per(C[-\{a, b\}])/\per(C)$, $p_{ab}^2 \le C_{ab}^2 m_a \delta$ and $\delta \le \min(1 - m_a,\, 1 - m_b)$.
+    \item \leancode{ZhangLemma15EntropyStrict} (L1861; preprint~\cite[Lemmas~1.5 and~B.1]{Zha26}; Theorem~\ref{thm:C} only): for all $m \ge 1$, every symmetric $C \in M_m(\R_{\ge 0})$ with $C_{xx} = 1$ and $0 < m_a < 1$ ($\forall a$), and every $r \in (0, \infty)^m$ solving $r_a u(r_a) = \sum_{b \neq a} C_{ab} u(r_b)$, if $m_a \le r_a^2/(1 + r_a^2)$ whenever $r_a \le 2$ and $p_{ab} \le \sqrt{m_a}\min\bigl(\frac{1}{2}, \frac{r_a}{r_a + 21/20}\bigr)$ for all $a \neq b$, then $\log\per(C) < \sum_{a=1}^m g(r_a)$.
+  \end{enumerate}
+\end{itemize}
+\endgroup
+
+\begin{remark}[Reconciliation of the external \code{Prop} interfaces with Zhang's preprint~\cite{Zha26}]\label{rem:zhang-reconcile}
+Because a typed Lean \code{Prop} parameter cannot by itself certify alignment with an external preprint, we verified all four interface hypotheses directly against~\cite{Zha26} (\code{arXiv:2612.07595v1}):
+\begin{enumerate}[label=(\arabic*),leftmargin=1.8em]
+  \item \emph{Arbitrary positive weights in \leancode{GaussianSubharmonicBound}:} In Zhang's proof of Lemma~1.4 (Section~3 of~\cite{Zha26}), writing $A = V^* V$ with unit vectors $v_i$, $T = \sum_{i=1}^N w_i v_i v_i^* \succeq 0$, and $x_i = v_i^* T v_i = \sum_{j=1}^N |A_{ij}|^2 w_j > 0$, Eqs.~(3.6)--(3.9) use only $w_i > 0$ (never the balance equation), giving $\log\det(I + T) \ge \sum_i \frac{w_i}{x_i}\log(1 + x_i)$ and $\tr T = \sum_i \frac{w_i}{x_i} x_i$, hence $\log\per(A) \ge \sum_i h(x_i; w_i)$ for arbitrary positive weights (in particular block-constant $w_{a,\ell} = u_a$).
+  \item \emph{Singular complex correlation matrices:} Zhang's Lemma~2.1 explicitly proves Wick's formula $\per(A) = \mathbb{E}\prod_i |L_i|^2$ for singular covariance matrices via $\varepsilon \downarrow 0$ independent Gaussian regularization; Lemma~3.1 requires only $\mathbb{E}|L_i|^2 = 1$; and the shifted covariance $I_N + T$ is strictly positive definite for every $T \succeq 0$ regardless of $\operatorname{rank}(A)$.
+  \item \emph{Strict \leancode{ZhangLemma15EntropyStrict} from non-strict marginals:} Although Zhang's Lemma~1.3 states Eq.~(1.14) with `$<$', the proof of Lemma~1.5 in Section~4 of~\cite{Zha26} (Eqs.~(4.5)--(4.8)) uses only the non-strict bound $p_{ab} \le m_a \theta_a$ to establish Schur majorization $\mathcal{T}(P_a) \le \mathcal{T}(1 - m_a, m_a \theta_a, m_a(1 - \theta_a))$, and the strict inequality $\log\per(C) < \sum_a g(r_a)$ comes strictly from Lemma~B.1 (whose hypotheses require only $r > 0$, $0 < m \le 1$, and $m \le r^2/(1 + r^2)$ for $r \le \lambda$).
+  \item \emph{Independence from Zhang's minimal-counterexample setting:} Wick's marginal bounds~\eqref{eq:wick} (Eqs.~(2.9)--(2.10) of~\cite{Zha26}) use only $C \in \Pp_m$, $C_{aa} = 1$, $C_{ab} \ge 0$, $\per(C) > 0$; Lemma~1.3 Steps~1--3 are proved directly in our paper (and unconditionally in Lean) from our non-strict two-block bound~\eqref{eq:nonstrict-delta}; and Lemma~1.5 + Lemma~B.1 are stated and proved for any symmetric nonnegative unit-diagonal matrix satisfying $0 < m_a < 1$, balance, and the non-strict marginal inequalities.
+\end{enumerate}
+\end{remark}
+
+\subsection{Independent Ancillary Verification Suite}
+
+Alongside the LaTeX source, the ancillary script \idcode{anc/verify_diagonal_marcus.py} independently verifies every symbolic, rational, and adversarial check in a single deterministic run (exit code~$0$, $0$ failures):
+\begin{enumerate}[label=\arabic*.,leftmargin=1.8em]
+  \item Exact symbolic SymPy verification of all Pillar~1 derivative identities and positive-coefficient polynomials.
+  \item Symbolic verification of Lemma~\ref{lem:2row} ($k = 2, 3, 4$), exact rational check $(3/4)^{1/4} > (3/4)^{1/3}$, plus $1{,}500$ complex contractions ($300$ each for $k = 2, \dots, 6$, including DFT, Haar unitary, random singular-value, and skewed-row matrices): $0$ violations (max ratios $0.999454$ at $k=2$, $0.983066$ for the sharp unrestricted $k=3$ row-product bound $|\per(B)| \le \frac{2}{\sqrt{3}} r_1 r_2 r_3$, $0.398607$ at $k=4$, $0.125140$ at $k=5$, $0.064189$ at $k=6$).
+  \item Exact rational certification of Zhang Eq.~(C.12) ($454379/1537500 > 591/2000$), $100$-digit \code{mpmath} check of Appendix~C, and the $30$-interval rational quadrature lower bound $g(21/20) \ge 0.2956278271 > 591/2000$.
+  \item Pure exact \code{Fraction} certification (via~\eqref{eq:B7}) of all logarithmic constants, all $23$ Bernstein/shifted-ray numerator and denominator polynomials across all $4$ regimes ($k=3,4,5,\ge 6$), and all $4$ endpoint inequalities cross-checked to $100$ digits.
+  \item Explicit adversarial matrix checks: the strictly non-PSD $|G|$ $12 \times 12$ real-signed and complex-nonreal examples of Remark~\ref{rem:nonpsd} (together with the elementary upper bound $\per(|G|) \le \prod_a \sqrt{1 + r_a^2}$ of Proposition~\ref{prop:elem-perm-ub}), and the tight $A_{ab} = c\,I_2$ boundary examples of Remark~\ref{rem:critic-fix} (confirming exact $2$-block equality to $< 10^{-12}$, strict $\per(A) > \per(G)$ at $m=3$, and exact rational $11/16 > 2/3$).
+\end{enumerate}
+
+\par\medskip\noindent\textbf{Supplementary material.}\enspace
+The \proofhref{https://github.com/SamPetkov/marcus-diagonal-kge3-lean}{companion repository on GitHub} contains the supporting material and a guide to its scope.
+The \href{https://hexagonmath.org/2612.01991v1}{original version on Hexagon} remains available.
+\par\medskip
+\begin{thebibliography}{99}
+
+\bibitem{AR25}
+N. Anari and A. Rezaei,
+\emph{A tight analysis of Bethe approximation for permanent},
+SIAM J. Comput. \textbf{54} (2025), no.~4, FOCS19-81--FOCS19-101,
+\href{https://doi.org/10.1137/19M1306142}{\nolinkurl{doi:10.1137/19M1306142}}.
+
+\bibitem{CLL06}
+E. A. Carlen, E. H. Lieb, and M. Loss,
+\emph{An inequality of Hadamard type for permanents},
+Methods Appl. Anal. \textbf{13} (2006), no.~1, 1--18,
+\code{arXiv:math/0508096}.
+
+\bibitem{Cho82}
+J. Chollet,
+\emph{Is there a permanental analogue to Oppenheim's inequality?},
+Amer. Math. Monthly \textbf{89} (1982), no.~1, 57--58,
+\href{https://doi.org/10.1080/00029890.1982.11995380}{\nolinkurl{doi:10.1080/00029890.1982.11995380}}.
+
+\bibitem{Dav26}
+C. Davis,
+\emph{Marcus's block-permanent inequality} (\idcode{marcus_packets.md}),
+GitHub repository (2026), \url{https://github.com/1337isnot1337/solved-conjectures}.
+
+\bibitem{Djo69}
+D. \v{Z}. \DJ okovi\'c,
+\emph{Simple proofs of a theorem on permanents},
+Glasgow Math. J. \textbf{10} (1969), no.~1, 52--54.
+
+\bibitem{Lav26}
+Y. Lavi,
+\emph{Minc's list of open problems on permanents} (Conjecture~9 and Conjecture~30),
+\url{https://yair-lavi.com/mincs-list/} (updated 7 December 2026).
+
+\bibitem{Lieb66}
+E. H. Lieb,
+\emph{Proofs of some conjectures on permanents},
+J. Math. Mech. \textbf{16} (1966), no.~2, 127--134,
+\href{https://doi.org/10.1512/iumj.1967.16.16008}{\nolinkurl{doi:10.1512/iumj.1967.16.16008}}.
+
+\bibitem{Liu26}
+Z. Liu,
+\emph{Gram variance and permutation information in Chollet's permanent inequality},
+preprint (2026), \url{https://zenodo.org/records/24423034}.
+
+\bibitem{MM65}
+M. Marcus and H. Minc,
+\emph{Permanents},
+Amer. Math. Monthly \textbf{72} (1965), 577--591.
+
+\bibitem{Minc78}
+H. Minc,
+\emph{Permanents},
+Addison-Wesley, 1978.
+
+\bibitem{Minc83}
+H. Minc,
+\emph{Theory of permanents 1978--1981},
+Linear Multilinear Algebra \textbf{12} (1983), no.~4, 227--263,
+\href{https://doi.org/10.1080/03081088308817488}{\nolinkurl{doi:10.1080/03081088308817488}}.
+
+\bibitem{Minc87}
+H. Minc,
+\emph{Theory of permanents 1982--1985},
+Linear Multilinear Algebra \textbf{21} (1987), no.~2, 109--148.
+
+\bibitem{Pet26Rank1}
+S. Petkov,
+\emph{Strong modulus Marcus inequality and sub-Pate permanental domination for rank-one diagonal block matrices across all $m \ge 1, k \ge 3$},
+HexagonMath preprint \code{hexagon:2612.01706} (December 2026).
+
+\bibitem{Tub26}
+D. Tubbenhauer,
+\emph{Positivity in symmetric webs and block permanents},
+preprint (17 November 2026), \code{arXiv:2611.22058v1}; companion Lean~4 repository \url{https://github.com/dtubbenhauer/permanents}.
+
+\bibitem{Zha26}
+T. Zhang,
+\emph{A solution to Chollet's permanent conjecture},
+preprint (4 December 2026), \code{arXiv:2612.07595v1}.
+
+\end{thebibliography}
+
+\end{document}

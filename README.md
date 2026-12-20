@@ -1,5 +1,7 @@
 # Marcus’s permanent inequality for matrices with diagonal blocks
 
+[Hexagon 2612.01991v1](https://hexagonmath.org/2612.01991v1) · [Single-column PDF](reading-edition/main.pdf) · [LaTeX source](reading-edition/main.tex)
+
 What happens to the permanent of a positive semidefinite matrix when each block is replaced by its own permanent? This Lean 4 companion studies the case in which every block on the main diagonal is itself diagonal. There is no bound on the number of blocks or the rank of the full matrix.
 
 **The two main results are conditional in Lean.** The proofs take five distinct estimates as explicit hypotheses. The table below lists exactly which estimates each proof uses.
